@@ -1,0 +1,68 @@
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./extensions/plus-jakarta-sans.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --pribadi-blue: #478bdd;
+  --pribadi-navy: #152c50;
+  --pribadi-ink: #17294a;
+}
+
+#strapi {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+#strapi nav:has([data-main-nav-line]) {
+  color: #f2f6ff;
+  background: var(--pribadi-navy);
+  border-color: #2b4265;
+}
+
+#strapi nav:has([data-main-nav-line]) [data-main-nav-line] {
+  border-color: #3e5270;
+}
+
+#strapi nav:has([data-main-nav-line]) [data-main-nav-line][role='separator'] {
+  background: #3e5270;
+}
+
+#strapi nav:has([data-main-nav-line]) :is(a, button) > svg {
+  color: #d8e5fa;
+}
+
+#strapi nav:has([data-main-nav-line]) :is(a, button) > svg path {
+  fill: currentColor;
+}
+
+#strapi nav:has([data-main-nav-line]) :is(a, button):hover {
+  background-color: #274366;
+}
+
+#strapi nav:has([data-main-nav-line]) a.active {
+  background-color: #e5f0ff;
+}
+
+#strapi nav:has([data-main-nav-line]) a.active > svg {
+  color: #245fa5;
+}
+
+#strapi:has(.school-dashboard) nav:has([data-main-nav-line]) {
+  display: none;
+}
+
+#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) {
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 20% 10%, #dbeafe 0, transparent 48%), #f2f6fc;
+}
+
+#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) :is(main, main > div) {
+  color: var(--pribadi-ink);
+}
+
+#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) :is(main > div, div:has(> h1) + form) {
+  border-radius: 24px;
+}

@@ -15,6 +15,8 @@ Leave both website Strapi variables empty to preview the bundled ZIP content. Wi
 
 ## Staff editing
 
+The dashboard opens to the school-branded Website overview. Its totals, publishing workflow, and recent entries come from Strapi and respect staff permissions. Set `STRAPI_ADMIN_WEBSITE_URL` before building the admin panel to show the **View website** shortcut.
+
 | Dashboard entry | Website content |
 | --- | --- |
 | Admissions | Welcome message, scheduling link and details, registration URL, contact details, and scholarship copy |
