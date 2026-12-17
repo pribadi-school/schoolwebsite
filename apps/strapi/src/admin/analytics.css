@@ -1,0 +1,43 @@
+.an-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.an-head select { height: 44px; padding: 0 13px; border-radius: 11px; border: 1px solid var(--school-line); background: var(--school-white); color: var(--school-ink); font: 600 14px 'Plus Jakarta Sans', system-ui, sans-serif; }
+.an-sample { margin: 0; padding: 12px 15px; border-radius: 12px; background: #1b479214; color: var(--school-current); font-size: 13px; }
+.an-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.an-stat { display: grid; gap: 6px; align-content: start; padding: 18px 20px; border-radius: 16px; background: var(--school-white); border: 1px solid var(--school-line); box-shadow: var(--school-shadow); }
+.an-stat span { font-size: 13px; font-weight: 600; color: var(--school-muted); }
+.an-stat strong { font-size: 30px; line-height: 1.15; font-weight: 750; color: var(--school-ink); }
+.an-stat small { font-size: 12px; font-weight: 600; color: #0b7a3b; }
+.an-stat small[data-direction='down'] { color: var(--school-danger); }
+.school-workspace[data-school-theme='dark'] .an-stat small[data-direction='up'] { color: #5fd08f; }
+
+.an-chart { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; }
+.an-y { display: flex; flex-direction: column; justify-content: space-between; height: 220px; text-align: end; font-size: 11px; color: var(--school-muted); font-variant-numeric: tabular-nums; }
+.an-plot { position: relative; height: 220px; touch-action: pan-y; }
+.an-plot svg { display: block; width: 100% !important; height: 100% !important; overflow: visible; }
+.an-plot svg path.an-area { fill: var(--school-current); fill-opacity: .1; }
+.an-plot svg path.an-line { fill: none; stroke: var(--school-current); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.an-grid-line { stroke: var(--school-line); stroke-width: 1; }
+.an-x { grid-column: 2; display: flex; justify-content: space-between; font-size: 11px; color: var(--school-muted); }
+.an-cross { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--school-muted); opacity: .5; pointer-events: none; }
+.an-dot { position: absolute; width: 10px; height: 10px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--school-current); border: 2px solid var(--school-white); pointer-events: none; }
+.an-tip { position: absolute; top: -8px; padding: 7px 10px; border-radius: 10px; background: var(--school-white); border: 1px solid var(--school-line); box-shadow: 0 6px 18px #0b112422; font-size: 12px; white-space: nowrap; pointer-events: none; }
+.an-tip small { display: block; color: var(--school-muted); }
+.an-details summary { cursor: pointer; font-size: 12px; font-weight: 650; color: var(--school-muted); }
+.an-scroll { max-height: 260px; overflow: auto; margin-top: 8px; }
+
+.an-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
+.an-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.an-table :is(th, td) { padding: 11px 0; text-align: start; border-top: 1px solid var(--school-line); }
+.an-table th { border-top: 0; padding-top: 0; font-size: 11px; font-weight: 700; color: var(--school-muted); }
+.an-table :is(th, td):last-child { text-align: end; padding-inline-start: 12px; font-variant-numeric: tabular-nums; }
+.an-table td:first-child { overflow-wrap: anywhere; font-weight: 600; }
+
+.an-speed { display: flex; gap: 40px; flex-wrap: wrap; }
+.an-speed > div { display: flex; align-items: center; gap: 14px; }
+.an-speed p { margin: 0; display: grid; gap: 2px; }
+.an-speed small { font-size: 12px; color: var(--school-muted); }
+.an-ring { --tone: #0ca30c; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(closest-side, var(--school-white) 84%, transparent 85%), conic-gradient(var(--tone) calc(var(--score) * 1%), var(--school-line) 0); }
+.an-ring[data-tone='fair'] { --tone: #e08a00; }
+.an-ring[data-tone='poor'] { --tone: #d03b3b; }
+.an-ring b { font-size: 22px; font-weight: 750; }
+@media (max-width: 1200px) { .an-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .an-two { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
+@media (max-width: 520px) { .an-stats { grid-template-columns: minmax(0, 1fr); } }

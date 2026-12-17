@@ -93,6 +93,12 @@ export default {
         return { Component };
       }),
       children: [{
+        path: 'analytics',
+        lazy: () => import('./Analytics.jsx').then(({ default: Component }) => ({ Component })),
+      }, {
+        path: 'pages',
+        lazy: () => import('./Pages.jsx').then(({ default: Component }) => ({ Component })),
+      }, {
         path: 'contents',
         lazy: () => import('./Contents.jsx').then(({ default: Component }) => ({ Component })),
       }, ...routes.map((route) => route.index ? {

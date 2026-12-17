@@ -6,6 +6,7 @@ const { load } = require('cheerio');
 const MarkdownIt = require('markdown-it');
 const sanitizeHtml = require('sanitize-html');
 const { baseline, seed } = require('./cms');
+const { applyPageEdits, previewScript } = require('./page-edits');
 
 const markdown = new MarkdownIt({ html: true, linkify: true });
 const templates = new Map();
@@ -307,8 +308,11 @@ function searchPage({ routes, query, data, page, canonical, locale }) {
   return $.html();
 }
 
-function renderPage({ route, pathname, locale, data, cms, canonical, page }) {
+function renderPage({ route, pathname, locale, data, cms, canonical, page, edits, preview }) {
   const $ = template(locale === 'id' && route.idTemplate ? route.idTemplate : route.template);
+  // Before anything else changes the template, because edits are addressed by position in it.
+  applyPageEdits($, edits, !!preview);
+  if (preview) $('body').append(previewScript(preview));
   localizeHeader($, locale);
   metadata($, route.title, canonical);
   if (pathname === '/') {

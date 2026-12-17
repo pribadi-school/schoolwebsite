@@ -164,3 +164,19 @@
 @media (min-width: 661px) {
   .school-sidebar { border-radius: 0; }
 }
+
+/* Fully hidden sidebar, desktop only: small screens already have their own menu button. */
+.school-show { display: none; }
+@media (max-width: 660px) { .school-sidebar .school-hide { display: none; } }
+@media (min-width: 661px) {
+  .school-workspace[data-hidden='true'][data-collapsed] { grid-template-columns: minmax(0, 1fr); }
+  .school-workspace[data-hidden='true'] .school-sidebar { display: none; }
+  .school-workspace[data-hidden='true'] .school-show {
+    position: fixed; left: 0; bottom: 20px; z-index: 20; display: grid; place-items: center;
+    width: 44px; height: 44px; border: 0; border-radius: 0 12px 12px 0; cursor: pointer;
+    background: #1b4792; color: #fff; box-shadow: 0 6px 18px #0b112440;
+  }
+  .school-show:hover { background: #15397a; }
+  .school-show svg { width: 20px; height: 20px; }
+  .school-show svg path { fill: currentColor; }
+}

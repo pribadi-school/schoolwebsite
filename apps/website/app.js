@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const { createCms } = require('./cms');
 const { createRedirects } = require('./redirects');
 const { createAchievements } = require('./achievements');
+const { createPageEdits } = require('./page-edits');
 const { articlePage, renderPage, searchPage, statusPage } = require('./render');
 const { routes, redirects, legacyMedia, oldIds } = require('./content/routes.json');
 
@@ -23,6 +24,7 @@ if (!Number.isFinite(cacheSeconds) || cacheSeconds < 0) throw new Error('CMS_CAC
 const cms = createCms({ url: process.env.STRAPI_URL, token: process.env.STRAPI_API_TOKEN, ttl: cacheSeconds * 1000 });
 const cmsOrigin = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL).origin : undefined;
 const readAchievements = createAchievements({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
+const readPageEdits = createPageEdits({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const app = express();
 const staticRoot = path.join(__dirname, 'public');
 const own = (object, key) => Object.hasOwn(object, key) ? object[key] : undefined;
@@ -149,7 +151,14 @@ app.use(async (req, res) => {
     res.redirect(301, normalized + query);
     return;
   }
-  const locale = /(?:^|;\s*)hp_lang=id(?:;|$)/.test(req.headers.cookie || '') ? 'id' : 'en';
+  // The dashboard's Pages editor loads pages with ?swms-preview=en or id, inside a frame.
+  const preview = cmsOrigin && ['en', 'id'].includes(req.query['swms-preview']) ? req.query['swms-preview'] : null;
+  if (preview) {
+    res.removeHeader('X-Frame-Options');
+    const policy = String(res.getHeader('Content-Security-Policy') || '');
+    res.set('Content-Security-Policy', policy.replace(/frame-ancestors [^;]*/, `frame-ancestors 'self' ${cmsOrigin}`));
+  }
+  const locale = preview || (/(?:^|;\s*)hp_lang=id(?:;|$)/.test(req.headers.cookie || '') ? 'id' : 'en');
   const data = await cms.read();
   const canonical = new URL(normalized, siteOrigin).href;
   const entry = data.articlesBySlug.get(articleMatch?.[1]);
@@ -160,7 +169,8 @@ app.use(async (req, res) => {
     html = articlePage({ entry, route, canonical, data, cms, locale });
   } else if (route && !route.article && !articleMatch) {
     const achievements = pathname === '/' ? await readAchievements() : null;
-    html = renderPage({ route, pathname, locale, data: { ...data, achievements }, cms, canonical, page });
+    const edits = await readPageEdits(pathname, route.idTemplate ? locale : 'en', !!preview);
+    html = renderPage({ route, pathname, locale, data: { ...data, achievements }, cms, canonical, page, edits, preview: preview && cmsOrigin });
   }
   if (!html) sendHtml(res, statusPage(404, 'Page not found'), 404);
   else sendHtml(res, html);
