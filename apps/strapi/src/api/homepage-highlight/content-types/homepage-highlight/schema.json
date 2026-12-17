@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_homepage_highlights",
+  "info": {
+    "singularName": "homepage-highlight",
+    "pluralName": "homepage-highlights",
+    "displayName": "Homepage Highlight"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "key": {
+      "type": "uid",
+      "targetField": "titleEn",
+      "required": true
+    },
+    "position": {
+      "type": "integer",
+      "default": 0
+    },
+    "titleEn": {
+      "type": "string",
+      "required": true
+    },
+    "titleId": {
+      "type": "string",
+      "required": true
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images",
+        "videos",
+        "files",
+        "audios"
+      ]
+    },
+    "altEn": {
+      "type": "string"
+    },
+    "altId": {
+      "type": "string"
+    },
+    "linkUrl": {
+      "type": "string"
+    }
+  }
+}

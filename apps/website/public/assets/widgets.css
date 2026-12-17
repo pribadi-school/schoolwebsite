@@ -1,0 +1,48 @@
+.elementor-nav-menu--main .menu-item-has-children > .sub-menu {
+  display: none;
+  margin-top: 0;
+  min-width: max-content;
+  top: 100%;
+  z-index: 10;
+}
+.elementor-nav-menu--main .menu-item-has-children.site-menu-open > .sub-menu {
+  display: block;
+}
+.elementor-accordion .elementor-tab-content[hidden] { display: none; }
+.elementor-accordion .elementor-tab-content.elementor-active { display: block; }
+.site-calendly {
+  display: inline-block;
+  padding: 4px 30px;
+  color: #fff;
+  background: #1c75bc;
+  border: 1px solid #1c75bc;
+  border-radius: 4px;
+  letter-spacing: 1.4px;
+  font: 600 16px Montserrat, sans-serif;
+}
+.site-calendly:hover, .site-calendly:focus-visible { color: #fff; background: #155988; }
+.site-lightbox { background: #141414; color: #fff; border: 0; padding: 2.5rem 1rem 1rem; }
+.site-lightbox::backdrop { background: rgb(0 0 0 / .8); }
+.site-lightbox img { max-width: 87vw; max-height: 80vh; object-fit: contain; }
+.site-lightbox button { position: absolute; top: 0; right: 0; padding: .15em .65em; font-size: 1.5rem; }
+.site-carousel .swiper-wrapper { display: flex; overflow: auto; scroll-snap-type: x mandatory; }
+.site-carousel .swiper-slide { flex: 0 0 min(90%, 520px); scroll-snap-align: start; }
+.site-carousel .elementor-carousel-image { min-height: 260px; background-size: cover; background-position: center; }
+.elementor-gallery__container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.elementor-gallery__container .e-gallery-item { position: relative; inset: auto; width: 100%; height: auto; }
+.elementor-gallery__container .e-gallery-image { position: relative; display: block; padding: 0; }
+.elementor-gallery__container .e-gallery-image img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.site-video-play {
+  position: absolute;
+  z-index: 2;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  background: #aa1322;
+  color: #fff;
+}
+.site-results { max-width: 1050px; margin: 2rem auto; padding: 0 1rem; }
+.site-results ul { list-style: none; padding: 0; }
+.site-results li { margin: 0 0 1.2rem; }
+.site-pagination { display: flex; gap: 1em; align-items: center; justify-content: center; margin: 1.5rem 0; }
+@media (max-width: 600px) { .elementor-gallery__container { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

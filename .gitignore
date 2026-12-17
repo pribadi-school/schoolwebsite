@@ -1,0 +1,17 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+*.sql
+*.sql.gz
+*.zip
+*.log
+.strapi/
+.tmp/
+.cache/
+apps/strapi/dist/
+apps/strapi/public/uploads/*
+!apps/strapi/public/uploads/.gitkeep
+apps/strapi/build/
+.strapi-updater.json

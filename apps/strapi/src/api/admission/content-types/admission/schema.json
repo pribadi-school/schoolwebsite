@@ -1,0 +1,36 @@
+{
+  "kind": "singleType",
+  "collectionName": "school_admissions",
+  "info": {
+    "singularName": "admission",
+    "pluralName": "admissions",
+    "displayName": "Admissions"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "introHtml": {
+      "type": "richtext"
+    },
+    "scheduleHtml": {
+      "type": "richtext"
+    },
+    "registrationUrl": {
+      "type": "string",
+      "required": true
+    },
+    "contactEmail": {
+      "type": "email"
+    },
+    "whatsAppUrl": {
+      "type": "string"
+    },
+    "scholarshipHtml": {
+      "type": "richtext"
+    },
+    "scheduleUrl": {
+      "type": "string"
+    }
+  }
+}

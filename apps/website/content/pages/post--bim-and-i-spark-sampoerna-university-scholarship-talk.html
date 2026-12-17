@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html class="html" lang="en-US">
+<head>
+<meta charset="utf-8"/>
+
+<title>BIM and I-Spark Sampoerna University Scholarship Talk – PRIBADI SCHOOL DEPOK</title>
+<meta content="max-image-preview:large" name="robots"/>
+<style data-no-optimize="1" id="owpc-preloader-css">/**
+ * Intro preloader - full-screen logo screen shown on the first page of a
+ * visit (once per browser tab session), then faded away to reveal the page.
+ *
+ * Printed inline in the document head by oceanwp_child_print_preloader_head() in
+ * functions.php rather than enqueued, so it applies on the very first paint
+ * and can't be deferred or combined away by a caching/optimisation plugin.
+ * Behaviour lives in assets/js/preloader.js.
+ *
+ * Every rule is gated on html.owpc-preload, which only preloader.js adds, so
+ * with JS off (or on a repeat navigation in the same session) none of this
+ * does anything and the page renders exactly as before.
+ */
+
+/* ---------------------------------------------------------------
+   Tuning knobs - the only values you should need to touch.
+   --------------------------------------------------------------- */
+:root {
+	/* Same colour as the site's page canvas (--color-surface-page in the
+	   design system, repeated as a literal in style.css's body rule), so the
+	   hand-off from loader to page reads as one continuous surface. */
+	--owpc-pl-bg: #f2f5f9;
+
+	/* Logo width; height follows from the image's own aspect ratio. */
+	--owpc-pl-logo-width: clamp(130px, 34vw, 180px);
+
+	/* One full breath (in and out). */
+	--owpc-pl-breath-duration: 1.6s;
+	/* Peak scale and lowest opacity of a breath. */
+	--owpc-pl-breath-scale: 1.04;
+	--owpc-pl-breath-opacity: 0.85;
+
+	/* Exit fade. preloader.js reads this same variable to time the cleanup,
+	   so it only has to be changed here. */
+	--owpc-pl-exit-duration: 600ms;
+
+	/* --ease-out-cubic from the design system. */
+	--owpc-pl-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------------------------------------------------------------
+   The screen
+   --------------------------------------------------------------- */
+.owpc-preloader {
+	position: fixed;
+	inset: 0;
+	/* Above the fixed header (999) and the WP admin bar (99999). */
+	z-index: 100000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--owpc-pl-bg);
+	opacity: 1;
+	transition: opacity var(--owpc-pl-exit-duration) var(--owpc-pl-ease-out);
+	/* Last-resort guard: if the script stalled after mounting the screen,
+	   fade it out on its own so the page can never stay covered. */
+	animation: owpc-pl-failsafe 0.6s ease 6s forwards;
+}
+
+/* Handles the logo's first appearance (fade in once the image has
+   decoded, so it never pops in half-drawn) and the exit scale/blur. The
+   breathing lives on the <img> inside, so the two motions don't fight
+   over one transform. */
+.owpc-preloader__mark {
+	width: var(--owpc-pl-logo-width);
+	opacity: 0;
+	transition:
+		opacity 400ms ease,
+		transform var(--owpc-pl-exit-duration) var(--owpc-pl-ease-out),
+		filter var(--owpc-pl-exit-duration) var(--owpc-pl-ease-out);
+}
+
+.owpc-preloader.is-logo-ready .owpc-preloader__mark {
+	opacity: 1;
+}
+
+.owpc-preloader__logo {
+	display: block;
+	width: 100%;
+	height: auto;
+	opacity: var(--owpc-pl-breath-opacity);
+	animation: owpc-pl-breathe var(--owpc-pl-breath-duration) ease-in-out infinite;
+	will-change: transform, opacity;
+}
+
+@keyframes owpc-pl-breathe {
+	0%,
+	100% {
+		transform: scale(1);
+		opacity: var(--owpc-pl-breath-opacity);
+	}
+	50% {
+		transform: scale(var(--owpc-pl-breath-scale));
+		opacity: 1;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Exit
+   --------------------------------------------------------------- */
+.owpc-preloader.is-exiting {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.owpc-preloader.is-exiting .owpc-preloader__mark {
+	transform: scale(1.06);
+	filter: blur(4px);
+}
+
+@keyframes owpc-pl-failsafe {
+	to {
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Hero hand-off (homepage only - no-op elsewhere)
+   While the screen is up, the hero headline is held slightly low and
+   invisible; as the screen fades it rises into place, so the hero
+   arrives rather than being uncovered all at once. Excludes the
+   --hidden state hero-text-scroll.js sets once the visitor scrolls,
+   so this never un-hides a headline that should be tucked away.
+   --------------------------------------------------------------- */
+html.owpc-preload #homepage-custom .hp-hero-content:not(.hp-hero-content--hidden) {
+	opacity: 0;
+	transform: translateY(12px);
+}
+
+html.owpc-preload.owpc-preload-exit #homepage-custom .hp-hero-content:not(.hp-hero-content--hidden) {
+	opacity: 1;
+	transform: none;
+	transition:
+		opacity 900ms var(--owpc-pl-ease-out) 150ms,
+		transform 900ms var(--owpc-pl-ease-out) 150ms;
+}
+
+/* ---------------------------------------------------------------
+   Reduced motion: no breathing, no scale/blur, no rising headline -
+   just a short cross-fade.
+   --------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--owpc-pl-exit-duration: 250ms;
+	}
+
+	.owpc-preloader__logo {
+		animation: none;
+		opacity: 1;
+	}
+
+	.owpc-preloader.is-exiting .owpc-preloader__mark {
+		transform: none;
+		filter: none;
+	}
+
+	html.owpc-preload #homepage-custom .hp-hero-content:not(.hp-hero-content--hidden) {
+		transform: none;
+	}
+
+	html.owpc-preload.owpc-preload-exit #homepage-custom .hp-hero-content:not(.hp-hero-content--hidden) {
+		transition: opacity 250ms ease;
+	}
+}
+</style>
+<script data-cfasync="false" data-no-defer="1" data-no-optimize="1" id="owpc-preloader-js">window.owpcPreloaderConfig={"logo":"/assets/media/24e1f7793bed-logo-red-preloader.webp?ver=1794287202","width":720,"height":281};/**
+ * Intro preloader - see assets/css/preloader.css for the look.
+ *
+ * Printed inline in the document head by functions.php (not enqueued), so it runs before
+ * the body is parsed. Two phases:
+ *
+ *   1. Now, in the document head: decide whether this page view gets the preloader
+ *      (first page of the tab's session only), and if so mark the root element with
+ *      .owpc-preload and start fetching the logo at high priority.
+ *   2. mount(), called by a one-line inline script from the wp_body_open
+ *      hook: insert the screen as the first thing in the body, before any page
+ *      content can paint.
+ *
+ * Exit: as soon as the page is actually ready (see whenReady) - but never
+ * sooner than MIN_SHOW_MS after the screen appeared, so it can't read as an
+ * accidental flash, and never later than MAX_WAIT_MS after navigation
+ * started, so a slow asset can't hold visitors hostage. The screen then
+ * fades out and is removed from the DOM entirely.
+ *
+ * Add ?preloader to any URL to force it on, e.g. to preview changes.
+ */
+( function () {
+	'use strict';
+
+	// Shortest time the screen stays up once it has appeared.
+	var MIN_SHOW_MS = 800;
+	// Longest the page may be held, counted from navigation start.
+	var MAX_WAIT_MS = 3500;
+	// The hero headline's own entrance (preloader.css): 150ms delay + 900ms.
+	var HERO_ENTRANCE_MS = 1050;
+
+	var STORAGE_KEY = 'owpcPreloaderSeen';
+	var FORCE_PARAM = 'preloader';
+
+	var root = document.documentElement;
+	var config = window.owpcPreloaderConfig || {};
+
+	function shouldShow() {
+		if ( ! config.logo ) {
+			return false;
+		}
+
+		try {
+			if ( new URLSearchParams( window.location.search ).has( FORCE_PARAM ) ) {
+				return true;
+			}
+		} catch ( e ) {}
+
+		try {
+			if ( window.sessionStorage.getItem( STORAGE_KEY ) ) {
+				return false;
+			}
+			window.sessionStorage.setItem( STORAGE_KEY, '1' );
+		} catch ( e ) {
+			// Storage blocked (some private modes): show it, just unthrottled.
+		}
+
+		return true;
+	}
+
+	if ( ! shouldShow() ) {
+		window.owpcPreloader = { mount: function () {} };
+		return;
+	}
+
+	root.classList.add( 'owpc-preload' );
+
+	var preload = document.createElement( 'link' );
+	preload.rel = 'preload';
+	preload.as = 'image';
+	preload.href = config.logo;
+	preload.setAttribute( 'fetchpriority', 'high' );
+	document.head.appendChild( preload );
+
+	var screen = null;
+	var mountedAt = 0;
+	var exiting = false;
+
+	function now() {
+		return window.performance && performance.now ? performance.now() : Date.now();
+	}
+
+	function exitDurationMs() {
+		var value = window.getComputedStyle( root ).getPropertyValue( '--owpc-pl-exit-duration' ).trim();
+		var n = parseFloat( value );
+
+		if ( isNaN( n ) ) {
+			return 600;
+		}
+		return /ms$/.test( value ) ? n : n * 1000;
+	}
+
+	function removeScreen() {
+		if ( screen && screen.parentNode ) {
+			screen.parentNode.removeChild( screen );
+		}
+		screen = null;
+	}
+
+	function releaseRoot() {
+		root.classList.remove( 'owpc-preload', 'owpc-preload-exit' );
+	}
+
+	function startExit() {
+		if ( exiting ) {
+			return;
+		}
+		exiting = true;
+
+		var exitMs = exitDurationMs();
+
+		root.classList.add( 'owpc-preload-exit' );
+		if ( screen ) {
+			screen.classList.add( 'is-exiting' );
+		}
+
+		window.setTimeout( removeScreen, exitMs + 50 );
+		// Keep the root element's classes until the hero headline has finished
+		// rising, so its transition isn't swapped for the default one mid-flight.
+		window.setTimeout( releaseRoot, Math.max( exitMs, HERO_ENTRANCE_MS ) + 100 );
+	}
+
+	function onDomReady( cb ) {
+		if ( 'loading' === document.readyState ) {
+			document.addEventListener( 'DOMContentLoaded', cb, { once: true } );
+		} else {
+			cb();
+		}
+	}
+
+	/**
+	 * Ready means whichever comes first:
+	 *  - the full window load, or
+	 *  - the DOM is parsed, web fonts are in, and the hero video (if the page
+	 *    has one) has its first frame - i.e. what's under the screen is
+	 *    fully drawn, even if images further down are still loading.
+	 */
+	function whenReady( cb ) {
+		var fired = false;
+
+		function go() {
+			if ( ! fired ) {
+				fired = true;
+				cb();
+			}
+		}
+
+		if ( 'complete' === document.readyState ) {
+			go();
+			return;
+		}
+
+		window.addEventListener( 'load', go, { once: true } );
+
+		if ( 'function' !== typeof window.Promise ) {
+			return;
+		}
+
+		onDomReady( function () {
+			var waits = [];
+
+			if ( document.fonts && document.fonts.ready ) {
+				waits.push( document.fonts.ready );
+			}
+
+			var video = document.querySelector( '.hp-hero video' );
+			if ( video && video.readyState < 2 ) {
+				waits.push(
+					new Promise( function ( resolve ) {
+						video.addEventListener( 'loadeddata', resolve, { once: true } );
+						video.addEventListener( 'error', resolve, { once: true } );
+					} )
+				);
+			}
+
+			Promise.all( waits ).then( go, go );
+		} );
+	}
+
+	function mount() {
+		if ( screen || exiting || ! document.body ) {
+			return;
+		}
+
+		screen = document.createElement( 'div' );
+		screen.className = 'owpc-preloader';
+		screen.setAttribute( 'aria-hidden', 'true' );
+
+		var mark = document.createElement( 'div' );
+		mark.className = 'owpc-preloader__mark';
+
+		var logo = document.createElement( 'img' );
+		logo.className = 'owpc-preloader__logo';
+		logo.alt = '';
+		if ( config.width && config.height ) {
+			logo.width = config.width;
+			logo.height = config.height;
+		}
+		logo.setAttribute( 'fetchpriority', 'high' );
+
+		// Only ever reveal a logo that actually loaded: if the file is missing
+		// or blocked, the screen stays a plain background rather than showing
+		// a broken-image icon for the second it's up.
+		function showLogo() {
+			if ( screen && logo.naturalWidth > 0 ) {
+				screen.classList.add( 'is-logo-ready' );
+			}
+		}
+
+		// 'load' rather than img.decode(): decode() on an image this large can
+		// stay pending behind a busy main thread until after the screen has
+		// already gone, so the logo would never show. load fires as soon as the
+		// file is complete; the 400ms fade-in covers the first-paint decode.
+		logo.addEventListener( 'load', showLogo, { once: true } );
+		logo.src = config.logo;
+		if ( logo.complete ) {
+			showLogo();
+		}
+
+		mark.appendChild( logo );
+		screen.appendChild( mark );
+		document.body.insertBefore( screen, document.body.firstChild );
+		mountedAt = now();
+
+		whenReady( function () {
+			window.setTimeout( startExit, Math.max( 0, MIN_SHOW_MS - ( now() - mountedAt ) ) );
+		} );
+	}
+
+	// Hard cap, independent of everything above - also covers a template
+	// that never calls wp_body_open, where mount() would never run.
+	window.setTimeout( startExit, Math.max( 0, MAX_WAIT_MS - now() ) );
+
+	// Back/forward cache can restore a snapshot taken mid-exit.
+	window.addEventListener( 'pageshow', function ( event ) {
+		if ( event.persisted ) {
+			exiting = true;
+			removeScreen();
+			releaseRoot();
+		}
+	} );
+
+	window.owpcPreloader = { mount: mount };
+} )();
+</script>
+
+<meta content="width=device-width, initial-scale=1" name="viewport"/><link href="//fonts.googleapis.com" rel="dns-prefetch"/>
+
+
+
+
+
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/assets/styles/dcd9f488bd62-classic-themes.min.css */
+</style>
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:root :where(.wp-block-icon svg){width: 24px;}
+:where(.wp-block-gallery.is-layout-flex){gap: var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) );}:where(.wp-block-gallery.is-layout-grid){gap: var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) );}
+:where(.wp-block-latest-posts.is-layout-flex){gap: 1.25em;}:where(.wp-block-latest-posts.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-term-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-term-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<link href="/assets/styles/06bbd1412252-all.min.css" id="font-awesome-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/fe41a7936fba-simple-line-icons.min.css" id="simple-line-icons-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/ff1cb496a873-style.min.css" id="oceanwp-style-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/0a5d398672e2-frontend.min.css" id="elementor-frontend-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/fb8690e594b2-widget-image.min.css" id="widget-image-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/4775ed9a5096-widget-nav-menu.min.css" id="widget-nav-menu-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/20fda6d38f64-e-animation-shrink.min.css" id="e-animation-shrink-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/f68e889145cb-widget-heading.min.css" id="widget-heading-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/1b34d4c73243-widget-icon-list.min.css" id="widget-icon-list-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/398e2425ac15-widget-icon-box.min.css" id="widget-icon-box-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/91079644ee1e-widget-social-icons.min.css" id="widget-social-icons-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/cf502b45ef8b-apple-webkit.min.css" id="e-apple-webkit-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/2c6c1ea2b6d0-elementor-icons.min.css" id="elementor-icons-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/741de32cc10a-post-8.css" id="elementor-post-8-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/5ad8d2f85008-post-2812.css" id="elementor-post-2812-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/55edccdadbb6-post-1991.css" id="elementor-post-1991-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/5ecfa0ee817a-post-7389.css" id="elementor-post-7389-css" media="all" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" id="oceanwp-child-google-font-inter-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/8703d0ca3de4-style.css" id="oceanwp-child-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/56c0e9e2bffb-montserrat.css" id="elementor-gf-local-montserrat-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/53879ca1cd5d-fontawesome.min.css" id="elementor-icons-shared-0-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/7854d8e44687-solid.min.css" id="elementor-icons-fa-solid-css" media="all" rel="stylesheet"/>
+<link href="/assets/styles/40fdad8ff06c-brands.min.css" id="elementor-icons-fa-brands-css" media="all" rel="stylesheet"/>
+
+
+
+<meta content="WordPress 7.1" name="generator"/>
+<link href="/post/bim-and-i-spark-sampoerna-university-scholarship-talk/" rel="canonical"/>
+
+<meta content="Elementor 4.2.1; features: additional_custom_breakpoints; settings: css_print_method-external, google_font-enabled, font_display-auto" name="generator"/>
+<style>
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload),
+				.e-con.e-parent:nth-of-type(n+4):not(.e-lazyloaded):not(.e-no-lazyload) * {
+					background-image: none !important;
+				}
+				@media screen and (max-height: 1024px) {
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+3):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+				@media screen and (max-height: 640px) {
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload),
+					.e-con.e-parent:nth-of-type(n+2):not(.e-lazyloaded):not(.e-no-lazyload) * {
+						background-image: none !important;
+					}
+				}
+			</style>
+<link href="/assets/media/b339e2da0a48-cropped-logo-pribadi-01-32x32.png" rel="icon" sizes="32x32"/>
+<link href="/assets/media/53276ff61de2-cropped-logo-pribadi-01-192x192.png" rel="icon" sizes="192x192"/>
+<link href="/assets/media/3ad859369b66-cropped-logo-pribadi-01-180x180.png" rel="apple-touch-icon"/>
+<meta content="/assets/media/c95d74d10ff6-cropped-logo-pribadi-01-270x270.png" name="msapplication-TileImage"/>
+
+<style type="text/css">
+/* Colors */body .theme-button,body input[type="submit"],body button[type="submit"],body button,body .button,body div.wpforms-container-full .wpforms-form input[type=submit],body div.wpforms-container-full .wpforms-form button[type=submit],body div.wpforms-container-full .wpforms-form .wpforms-page-button,.woocommerce-cart .wp-element-button,.woocommerce-checkout .wp-element-button,.wp-block-button__link{border-color:#ffffff}body .theme-button:hover,body input[type="submit"]:hover,body button[type="submit"]:hover,body button:hover,body .button:hover,body div.wpforms-container-full .wpforms-form input[type=submit]:hover,body div.wpforms-container-full .wpforms-form input[type=submit]:active,body div.wpforms-container-full .wpforms-form button[type=submit]:hover,body div.wpforms-container-full .wpforms-form button[type=submit]:active,body div.wpforms-container-full .wpforms-form .wpforms-page-button:hover,body div.wpforms-container-full .wpforms-form .wpforms-page-button:active,.woocommerce-cart .wp-element-button:hover,.woocommerce-checkout .wp-element-button:hover,.wp-block-button__link:hover{border-color:#ffffff}/* OceanWP Style Settings CSS */.theme-button,input[type="submit"],button[type="submit"],button,.button,body div.wpforms-container-full .wpforms-form input[type=submit],body div.wpforms-container-full .wpforms-form button[type=submit],body div.wpforms-container-full .wpforms-form .wpforms-page-button{border-style:solid}.theme-button,input[type="submit"],button[type="submit"],button,.button,body div.wpforms-container-full .wpforms-form input[type=submit],body div.wpforms-container-full .wpforms-form button[type=submit],body div.wpforms-container-full .wpforms-form .wpforms-page-button{border-width:1px}form input[type="text"],form input[type="password"],form input[type="email"],form input[type="url"],form input[type="date"],form input[type="month"],form input[type="time"],form input[type="datetime"],form input[type="datetime-local"],form input[type="week"],form input[type="number"],form input[type="search"],form input[type="tel"],form input[type="color"],form select,form textarea,.woocommerce .woocommerce-checkout .select2-container--default .select2-selection--single{border-style:solid}body div.wpforms-container-full .wpforms-form input[type=date],body div.wpforms-container-full .wpforms-form input[type=datetime],body div.wpforms-container-full .wpforms-form input[type=datetime-local],body div.wpforms-container-full .wpforms-form input[type=email],body div.wpforms-container-full .wpforms-form input[type=month],body div.wpforms-container-full .wpforms-form input[type=number],body div.wpforms-container-full .wpforms-form input[type=password],body div.wpforms-container-full .wpforms-form input[type=range],body div.wpforms-container-full .wpforms-form input[type=search],body div.wpforms-container-full .wpforms-form input[type=tel],body div.wpforms-container-full .wpforms-form input[type=text],body div.wpforms-container-full .wpforms-form input[type=time],body div.wpforms-container-full .wpforms-form input[type=url],body div.wpforms-container-full .wpforms-form input[type=week],body div.wpforms-container-full .wpforms-form select,body div.wpforms-container-full .wpforms-form textarea{border-style:solid}form input[type="text"],form input[type="password"],form input[type="email"],form input[type="url"],form input[type="date"],form input[type="month"],form input[type="time"],form input[type="datetime"],form input[type="datetime-local"],form input[type="week"],form input[type="number"],form input[type="search"],form input[type="tel"],form input[type="color"],form select,form textarea{border-radius:3px}body div.wpforms-container-full .wpforms-form input[type=date],body div.wpforms-container-full .wpforms-form input[type=datetime],body div.wpforms-container-full .wpforms-form input[type=datetime-local],body div.wpforms-container-full .wpforms-form input[type=email],body div.wpforms-container-full .wpforms-form input[type=month],body div.wpforms-container-full .wpforms-form input[type=number],body div.wpforms-container-full .wpforms-form input[type=password],body div.wpforms-container-full .wpforms-form input[type=range],body div.wpforms-container-full .wpforms-form input[type=search],body div.wpforms-container-full .wpforms-form input[type=tel],body div.wpforms-container-full .wpforms-form input[type=text],body div.wpforms-container-full .wpforms-form input[type=time],body div.wpforms-container-full .wpforms-form input[type=url],body div.wpforms-container-full .wpforms-form input[type=week],body div.wpforms-container-full .wpforms-form select,body div.wpforms-container-full .wpforms-form textarea{border-radius:3px}#main #content-wrap,.separate-layout #main #content-wrap{padding-top:0;padding-bottom:0}.page-header,.has-transparent-header .page-header{padding:0}/* Header */#site-header,.has-transparent-header .is-sticky #site-header,.has-vh-transparent .is-sticky #site-header.vertical-header,#searchform-header-replace{background-color:rgba(255,255,255,0)}#site-header.has-header-media .overlay-header-media{background-color:rgba(0,0,0,0.5)}#site-header{border-color:rgba(241,241,241,0)}/* Blog CSS */.ocean-single-post-header ul.meta-item li a:hover{color:#333333}/* Sidebar */.widget-area .sidebar-box,.separate-layout .sidebar-box{margin-bottom:px}/* Typography */body{font-size:14px;line-height:1.8}h1,h2,h3,h4,h5,h6,.theme-heading,.widget-title,.oceanwp-widget-recent-posts-title,.comment-reply-title,.entry-title,.sidebar-box .widget-title{line-height:1.4}h1{font-size:23px;line-height:1.4}h2{font-size:20px;line-height:1.4}h3{font-size:18px;line-height:1.4}h4{font-size:17px;line-height:1.4}h5{font-size:14px;line-height:1.4}h6{font-size:15px;line-height:1.4}.page-header .page-header-title,.page-header.background-image-page-header .page-header-title{font-size:32px;line-height:1.4}.page-header .page-subheading,.page-header.background-image-page-header .page-subheading{font-size:15px;line-height:1.8}.site-breadcrumbs,.site-breadcrumbs a{font-size:13px;line-height:1.4}#top-bar-content,#top-bar-social-alt{font-size:12px;line-height:1.8}#site-logo a.site-logo-text{font-size:24px;line-height:1.8}.dropdown-menu ul li a.menu-link,#site-header.full_screen-header .fs-dropdown-menu ul.sub-menu li a{font-size:12px;line-height:1.2;letter-spacing:.6px}.sidr-class-dropdown-menu li a,a.sidr-class-toggle-sidr-close,button.sidr-class-toggle-sidr-close,#mobile-dropdown ul li a,#mobile-dropdown ul li >button.menu-link.dropdown-toggle,body #mobile-fullscreen ul li a,body #mobile-fullscreen ul li >button.menu-link.dropdown-toggle{font-size:15px;line-height:1.8}.blog-entry.post .blog-entry-header .entry-title a{font-size:24px;line-height:1.4}.ocean-single-post-header .single-post-title{font-size:34px;line-height:1.4;letter-spacing:.6px}.ocean-single-post-header ul.meta-item li,.ocean-single-post-header ul.meta-item li a{font-size:13px;line-height:1.4;letter-spacing:.6px}.ocean-single-post-header .post-author-name,.ocean-single-post-header .post-author-name a{font-size:14px;line-height:1.4;letter-spacing:.6px}.ocean-single-post-header .post-author-description{font-size:12px;line-height:1.4;letter-spacing:.6px}.single-post .entry-title{line-height:1.4;letter-spacing:.6px}.single-post ul.meta li,.single-post ul.meta li a{font-size:14px;line-height:1.4;letter-spacing:.6px}.sidebar-box .widget-title,.sidebar-box.widget_block .wp-block-heading{font-size:13px;line-height:1;letter-spacing:1px}#footer-widgets .footer-box .widget-title{font-size:13px;line-height:1;letter-spacing:1px}#footer-bottom #copyright{font-size:12px;line-height:1}#footer-bottom #footer-bottom-menu{font-size:12px;line-height:1}
+</style><link href="/assets/widgets.css" rel="stylesheet"/></head>
+<body class="wp-singular post-template-default single single-post postid-2812 single-format-standard wp-custom-logo wp-embed-responsive wp-theme-oceanwp wp-child-theme-oceanwp-child oceanwp-theme dropdown-mobile no-header-border default-breakpoint content-full-width content-max-width post-in-category-career-planning-news post-in-category-news has-topbar page-header-disabled has-breadcrumbs elementor-default elementor-kit-8 elementor-page elementor-page-2812" id="top" itemscope="itemscope" itemtype="https://schema.org/Article">
+<script data-cfasync="false" data-no-defer="1" data-no-optimize="1">window.owpcPreloader&&window.owpcPreloader.mount();</script>
+<div class="site clr" id="outer-wrap">
+<a class="skip-link screen-reader-text" href="#main">Skip to content</a>
+<div class="clr" id="wrap">
+<div class="clr" id="top-bar-wrap">
+<div class="clr container has-no-content" id="top-bar">
+<div class="clr" id="top-bar-inner">
+</div>
+</div>
+</div>
+<div class="clr" id="transparent-header-wrap">
+<header class="clr" data-height="0" id="site-header" itemscope="itemscope" itemtype="https://schema.org/WPHeader" role="banner">
+<header class="elementor elementor-1991 elementor-location-header" data-elementor-id="1991" data-elementor-post-type="elementor_library" data-elementor-type="header">
+<section class="elementor-section elementor-top-section elementor-element elementor-element-2d3fa68 elementor-hidden-tablet elementor-hidden-mobile elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="2d3fa68">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-25 elementor-top-column elementor-element elementor-element-b7bfcbf" data-e-type="column" data-element_type="column" data-id="b7bfcbf">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-dab9df8 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="dab9df8" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<a href="/">
+<img alt="logo pribadi" loading="lazy" src="/assets/media/1f5f330af35a-logo-pribadi.png" title="logo pribadi"/> </a>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-25 elementor-top-column elementor-element elementor-element-04f79df" data-e-type="column" data-element_type="column" data-id="04f79df">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-1fcdd8d elementor-nav-menu--dropdown-tablet elementor-nav-menu__text-align-aside elementor-nav-menu--toggle elementor-nav-menu--burger elementor-widget elementor-widget-nav-menu" data-e-type="widget" data-element_type="widget" data-id="1fcdd8d" data-settings='{"layout":"horizontal","submenu_icon":{"value":"&lt;i class=\"fas fa-caret-down\" aria-hidden=\"true\"&gt;&lt;\/i&gt;","library":"fa-solid"},"toggle":"burger"}' data-widget_type="nav-menu.default">
+<div class="elementor-widget-container">
+<nav aria-label="Menu" class="elementor-nav-menu--main elementor-nav-menu__container elementor-nav-menu--layout-horizontal e--pointer-underline e--animation-slide">
+<ul class="elementor-nav-menu" id="menu-1-1fcdd8d"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-3612"><a class="elementor-item" href="/about-us/">About Us</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-27"><a class="elementor-item elementor-item-anchor" href="#">Schools<span class="sub-arrow"><i aria-hidden="true" class="fas fa-caret-down"></i></span></a>
+<ul class="sub-menu elementor-nav-menu--dropdown">
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-599"><a class="elementor-sub-item" href="/elementary/">Elementary</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-67"><a class="elementor-sub-item" href="/junior-high-school/">Junior High School</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-3837"><a class="elementor-sub-item" href="/senior-high-school/">Senior High School</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-28"><a class="elementor-item elementor-item-anchor" href="#">Community<span class="sub-arrow"><i aria-hidden="true" class="fas fa-caret-down"></i></span></a>
+<ul class="sub-menu elementor-nav-menu--dropdown">
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1118"><a class="elementor-sub-item" href="/parents-club/">Parents Club</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-2354"><a class="elementor-item" href="/articles/">Articles</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6881"><a class="elementor-item" href="/careers/">Careers</a></li>
+</ul> </nav>
+<div aria-expanded="false" aria-label="Menu Toggle" class="elementor-menu-toggle" role="button" tabindex="0">
+<i aria-hidden="true" class="elementor-menu-toggle__icon--open eicon-menu-bar" role="presentation"></i><i aria-hidden="true" class="elementor-menu-toggle__icon--close eicon-close" role="presentation"></i> </div>
+<nav aria-hidden="true" class="elementor-nav-menu--dropdown elementor-nav-menu__container">
+<ul class="elementor-nav-menu" id="menu-2-1fcdd8d"><li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-3612"><a class="elementor-item" href="/about-us/" tabindex="-1">About Us</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-27"><a class="elementor-item elementor-item-anchor" href="#" tabindex="-1">Schools<span class="sub-arrow"><i aria-hidden="true" class="fas fa-caret-down"></i></span></a>
+<ul class="sub-menu elementor-nav-menu--dropdown">
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-599"><a class="elementor-sub-item" href="/elementary/" tabindex="-1">Elementary</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-67"><a class="elementor-sub-item" href="/junior-high-school/" tabindex="-1">Junior High School</a></li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-3837"><a class="elementor-sub-item" href="/senior-high-school/" tabindex="-1">Senior High School</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-custom menu-item-object-custom menu-item-has-children menu-item-28"><a class="elementor-item elementor-item-anchor" href="#" tabindex="-1">Community<span class="sub-arrow"><i aria-hidden="true" class="fas fa-caret-down"></i></span></a>
+<ul class="sub-menu elementor-nav-menu--dropdown">
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-1118"><a class="elementor-sub-item" href="/parents-club/" tabindex="-1">Parents Club</a></li>
+</ul>
+</li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-2354"><a class="elementor-item" href="/articles/" tabindex="-1">Articles</a></li>
+<li class="menu-item menu-item-type-post_type menu-item-object-page menu-item-6881"><a class="elementor-item" href="/careers/" tabindex="-1">Careers</a></li>
+</ul> </nav>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-25 elementor-top-column elementor-element elementor-element-74196a9 btn-admission" data-e-type="column" data-element_type="column" data-id="74196a9">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-406528b elementor-align-right elementor-widget elementor-widget-button" data-e-type="widget" data-element_type="widget" data-id="406528b" data-widget_type="button.default">
+<div class="elementor-widget-container">
+<div class="elementor-button-wrapper">
+<a class="elementor-button elementor-button-link elementor-size-sm elementor-animation-shrink" href="/daftar">
+<span class="elementor-button-content-wrapper">
+<span class="elementor-button-icon">
+<i aria-hidden="true" class="fas fa-user"></i> </span>
+<span class="elementor-button-text">ADMISSION</span>
+</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-25 elementor-top-column elementor-element elementor-element-35b28d4" data-e-type="column" data-element_type="column" data-id="35b28d4">
+<div class="elementor-widget-wrap">
+</div>
+</div>
+</div>
+</section>
+<section class="elementor-section elementor-top-section elementor-element elementor-element-f154096 elementor-hidden-desktop elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="f154096">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-4e0ea01 header-logo" data-e-type="column" data-element_type="column" data-id="4e0ea01">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-5477525 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="5477525" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<a href="/">
+<img alt="logo pribadi" loading="lazy" src="/assets/media/1f5f330af35a-logo-pribadi.png" title="logo pribadi"/> </a>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-c0c27d0 header-menu" data-e-type="column" data-element_type="column" data-id="c0c27d0">
+<div class="elementor-widget-wrap">
+</div>
+</div>
+</div>
+</section>
+</header>
+</header>
+</div>
+<main class="site-main clr" id="main" role="main">
+<div class="container clr" id="content-wrap">
+<div class="content-area clr" id="primary">
+<div class="site-content clr" id="content">
+<article id="post-2812">
+<div class="thumbnail">
+<img alt="You are currently viewing BIM and I-Spark Sampoerna University Scholarship Talk" class="attachment-full size-full wp-post-image" decoding="async" fetchpriority="high" height="641" itemprop="image" sizes="(max-width: 1141px) 100vw, 1141px" src="/assets/media/1d364377bc64-Career-Planning-Talk-2.png" srcset="/assets/media/1d364377bc64-Career-Planning-Talk-2.png 1141w, /assets/media/3b3ceababb8a-Career-Planning-Talk-2-300x169.png 300w, /assets/media/9549c5cd99f1-Career-Planning-Talk-2-1024x575.png 1024w, /assets/media/d09c2d789135-Career-Planning-Talk-2-768x431.png 768w, /assets/media/08df10ef8eb4-Career-Planning-Talk-2-800x450.png 800w" width="1141"/>
+</div>
+<header class="entry-header clr">
+<h2 class="single-post-title entry-title" itemprop="headline">BIM and I-Spark Sampoerna University Scholarship Talk</h2>
+</header>
+<ul class="meta ospm-default clr">
+<li class="meta-date" itemprop="datePublished"><span class="screen-reader-text">Post published:</span><i aria-hidden="true" class="icon-clock" role="img"></i>February 20, 2023</li>
+<li class="meta-cat"><span class="screen-reader-text">Post category:</span><i aria-hidden="true" class="icon-folder" role="img"></i><a href="/post/category/news/career-planning-news/" rel="category tag">Career Planning</a> <span class="owp-sep">/</span> <a href="/post/category/news/" rel="category tag">News</a></li>
+</ul>
+<div class="entry-content clr" itemprop="text">
+<div class="elementor elementor-2812" data-elementor-id="2812" data-elementor-post-type="post" data-elementor-type="wp-post">
+<section class="elementor-section elementor-top-section elementor-element elementor-element-289d25f elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="289d25f">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-cbab6e4" data-e-type="column" data-element_type="column" data-id="cbab6e4">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-1db7db4 elementor-widget elementor-widget-text-editor" data-e-type="widget" data-element_type="widget" data-id="1db7db4" data-widget_type="text-editor.default">
+<div class="elementor-widget-container">
+<p>One of the career planning programs at Pribadi Depok is seminars or workshops. These seminars or workshops are delivered to the students to give insights about university majors and programs, university application requirements, as well as scholarships available for high school students to take when they are about to enter the university.</p><p>In today’s seminar, students of grade 7-10 were given an overview on how to get the Indonesia Maju Scholarship and I-spark Sampoerna University full scholarship program. Here, we invited students from grade 11 and 12. They are Bachtiar Ben Caesarian, the awardee of BIM-3 and Ahmad Maulana, the awardee of I-spark Sampoerna University full scholarship.</p><p>Students had a question and answer session at the end of the seminar. Overall, this seminar was very beneficial for students in planning their future educational goal.</p> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="elementor-section elementor-top-section elementor-element elementor-element-d8617ed elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="d8617ed">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-e5347f2" data-e-type="column" data-element_type="column" data-id="e5347f2">
+<div class="elementor-widget-wrap elementor-element-populated">
+<section class="elementor-section elementor-inner-section elementor-element elementor-element-d14e544 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="d14e544">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-d39b48b" data-e-type="column" data-element_type="column" data-id="d39b48b">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-5fcedca elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="5fcedca" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-2816" decoding="async" height="641" sizes="(max-width: 1141px) 100vw, 1141px" src="/assets/media/1d9abf4ca9b8-Career-Planning-Talk-3.png" srcset="/assets/media/1d9abf4ca9b8-Career-Planning-Talk-3.png 1141w, /assets/media/b9c094d176fe-Career-Planning-Talk-3-300x169.png 300w, /assets/media/e343362c7a2a-Career-Planning-Talk-3-1024x575.png 1024w, /assets/media/7289ac419a16-Career-Planning-Talk-3-768x431.png 768w, /assets/media/1b97da360c83-Career-Planning-Talk-3-800x450.png 800w" width="1141"/> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-0e1427c" data-e-type="column" data-element_type="column" data-id="0e1427c">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-cbc3fa9 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="cbc3fa9" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-2820" decoding="async" height="641" sizes="(max-width: 1141px) 100vw, 1141px" src="/assets/media/6ba8366ce175-Career-Planning-Talk-5.png" srcset="/assets/media/6ba8366ce175-Career-Planning-Talk-5.png 1141w, /assets/media/658a52e57f93-Career-Planning-Talk-5-300x169.png 300w, /assets/media/103018ee2802-Career-Planning-Talk-5-1024x575.png 1024w, /assets/media/94d20bfe17e4-Career-Planning-Talk-5-768x431.png 768w, /assets/media/48d42d0d6390-Career-Planning-Talk-5-800x450.png 800w" width="1141"/> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="elementor-section elementor-inner-section elementor-element elementor-element-23ccc1b elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="23ccc1b">
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-8b92ac5" data-e-type="column" data-element_type="column" data-id="8b92ac5">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-81c40e8 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="81c40e8" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-2813" decoding="async" height="641" loading="lazy" sizes="(max-width: 1141px) 100vw, 1141px" src="/assets/media/1f555322c101-Career-Planning-Talk-1.png" srcset="/assets/media/1f555322c101-Career-Planning-Talk-1.png 1141w, /assets/media/2564a664dc48-Career-Planning-Talk-1-300x169.png 300w, /assets/media/45bbe6cc5479-Career-Planning-Talk-1-1024x575.png 1024w, /assets/media/94ff3f25f603-Career-Planning-Talk-1-768x431.png 768w, /assets/media/2e88b7236171-Career-Planning-Talk-1-800x450.png 800w" width="1141"/> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-cfafecf" data-e-type="column" data-element_type="column" data-id="cfafecf">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-0e10854 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="0e10854" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-2824" decoding="async" height="641" loading="lazy" sizes="(max-width: 1141px) 100vw, 1141px" src="/assets/media/a8b5776c03f5-Career-Planning-Talk-7.png" srcset="/assets/media/a8b5776c03f5-Career-Planning-Talk-7.png 1141w, /assets/media/38864f46aeb2-Career-Planning-Talk-7-300x169.png 300w, /assets/media/ee1a8e22ba42-Career-Planning-Talk-7-1024x575.png 1024w, /assets/media/9442f549f8e3-Career-Planning-Talk-7-768x431.png 768w, /assets/media/f9a57351d9a4-Career-Planning-Talk-7-800x450.png 800w" width="1141"/> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="elementor-element elementor-element-1071459 elementor-widget elementor-widget-text-editor" data-e-type="widget" data-element_type="widget" data-id="1071459" data-widget_type="text-editor.default">
+<div class="elementor-widget-container">
+<p>Written by: <strong>Suryo Aji Banjaransari</strong>, <em>Career Planner of Pribadi Depok</em></p> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<section aria-label="Related posts" class="clr" id="related-posts">
+<h3 class="theme-heading related-posts-title">
+<span class="text">You Might Also Like</span>
+</h3>
+<div class="oceanwp-row clr">
+<article class="related-post clr col span_1_of_3 col-1 post-5717 post type-post status-publish format-standard has-post-thumbnail hentry category-article category-news category-student-acticvity entry has-media">
+<figure class="related-post-media clr">
+<a class="related-thumb" href="/post/pribadi-mengajar-2024/">
+<img alt="Read more about the article Pribadi Mengajar 2024" class="attachment-medium_large size-medium_large wp-post-image" decoding="async" height="512" itemprop="image" sizes="(max-width: 768px) 100vw, 768px" src="/assets/media/9cc3a9d41922-IMG_2942-768x512.jpg" srcset="/assets/media/9cc3a9d41922-IMG_2942-768x512.jpg 768w, /assets/media/c856c498912f-IMG_2942-300x200.jpg 300w, /assets/media/ef3df37ecc11-IMG_2942-1024x683.jpg 1024w, /assets/media/315d8df979fb-IMG_2942-1536x1024.jpg 1536w, /assets/media/885f18232327-IMG_2942-2048x1365.jpg 2048w" width="768"/> </a>
+</figure>
+<h3 class="related-post-title">
+<a href="/post/pribadi-mengajar-2024/" rel="bookmark">Pribadi Mengajar 2024</a>
+</h3>
+<time class="published" datetime="2024-02-07T17:06:01+07:00"><i aria-hidden="true" class="icon-clock" role="img"></i>February 7, 2024</time>
+</article>
+<article class="related-post clr col span_1_of_3 col-2 post-2582 post type-post status-publish format-standard has-post-thumbnail hentry category-news category-pribadi-got-talent category-student-acticvity entry has-media">
+<figure class="related-post-media clr">
+<a class="related-thumb" href="/post/pribadi-got-talent-2023/">
+<img alt="Read more about the article Pribadi Got Talent 2023" class="attachment-medium_large size-medium_large wp-post-image" decoding="async" height="644" itemprop="image" sizes="(max-width: 768px) 100vw, 768px" src="/assets/media/e5aa32b29731-PGT-1-768x644.jpg" srcset="/assets/media/e5aa32b29731-PGT-1-768x644.jpg 768w, /assets/media/fdd5e6768df6-PGT-1-300x251.jpg 300w, /assets/media/0c9d186f6bca-PGT-1.jpg 859w" width="768"/> </a>
+</figure>
+<h3 class="related-post-title">
+<a href="/post/pribadi-got-talent-2023/" rel="bookmark">Pribadi Got Talent 2023</a>
+</h3>
+<time class="published" datetime="2023-02-15T06:06:06+07:00"><i aria-hidden="true" class="icon-clock" role="img"></i>February 15, 2023</time>
+</article>
+<article class="related-post clr col span_1_of_3 col-3 post-5317 post type-post status-publish format-standard has-post-thumbnail hentry category-news category-student-acticvity entry has-media">
+<figure class="related-post-media clr">
+<a class="related-thumb" href="/post/exploring-the-marvels-of-metal-reactivity-a-day-in-the-school-pribadi-chemistry-lab/">
+<img alt="Read more about the article Exploring the Marvels of Metal Reactivity: A Day in the School Pribadi Chemistry Lab" class="attachment-medium_large size-medium_large wp-post-image" decoding="async" height="512" itemprop="image" sizes="(max-width: 768px) 100vw, 768px" src="/assets/media/438eafa47bb7-Chemistry-Mr-Amir-8-768x512.jpg" srcset="/assets/media/438eafa47bb7-Chemistry-Mr-Amir-8-768x512.jpg 768w, /assets/media/fc86aeba540f-Chemistry-Mr-Amir-8-300x200.jpg 300w, /assets/media/cf0dc189800f-Chemistry-Mr-Amir-8-1024x683.jpg 1024w, /assets/media/a4b077710711-Chemistry-Mr-Amir-8.jpg 1080w" width="768"/> </a>
+</figure>
+<h3 class="related-post-title">
+<a href="/post/exploring-the-marvels-of-metal-reactivity-a-day-in-the-school-pribadi-chemistry-lab/" rel="bookmark">Exploring the Marvels of Metal Reactivity: A Day in the School Pribadi Chemistry Lab</a>
+</h3>
+<time class="published" datetime="2023-10-23T14:32:22+07:00"><i aria-hidden="true" class="icon-clock" role="img"></i>October 23, 2023</time>
+</article>
+</div>
+</section>
+</article>
+</div>
+</div>
+</div>
+</main>
+<footer class="elementor elementor-7389 elementor-location-footer" data-elementor-id="7389" data-elementor-post-type="elementor_library" data-elementor-type="footer">
+<section class="elementor-section elementor-top-section elementor-element elementor-element-1e9868d elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="1e9868d" data-settings='{"background_background":"gradient"}'>
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-16 elementor-top-column elementor-element elementor-element-2d568ba4" data-e-type="column" data-element_type="column" data-id="2d568ba4">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-1a9323a9 elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="1a9323a9" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h2 class="elementor-heading-title elementor-size-default">About</h2> </div>
+</div>
+<div class="elementor-element elementor-element-41b77db elementor-align-start elementor-mobile-align-start elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-e-type="widget" data-element_type="widget" data-id="41b77db" data-widget_type="icon-list.default">
+<div class="elementor-widget-container">
+<ul class="elementor-icon-list-items">
+<li class="elementor-icon-list-item">
+<a href="/about-us">
+<span class="elementor-icon-list-text">About Us</span>
+</a>
+</li>
+<li class="elementor-icon-list-item">
+<a href="/articles">
+<span class="elementor-icon-list-text">Articles</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-16 elementor-top-column elementor-element elementor-element-4d80c7ff" data-e-type="column" data-element_type="column" data-id="4d80c7ff">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-163c49f6 elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="163c49f6" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h2 class="elementor-heading-title elementor-size-default">Community</h2> </div>
+</div>
+<div class="elementor-element elementor-element-25888412 elementor-align-start elementor-mobile-align-start elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-e-type="widget" data-element_type="widget" data-id="25888412" data-widget_type="icon-list.default">
+<div class="elementor-widget-container">
+<ul class="elementor-icon-list-items">
+<li class="elementor-icon-list-item">
+<a href="/parents-club">
+<span class="elementor-icon-list-text">Parents Club</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-16 elementor-top-column elementor-element elementor-element-553036ac" data-e-type="column" data-element_type="column" data-id="553036ac">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-3522ac elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="3522ac" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h2 class="elementor-heading-title elementor-size-default">Programs</h2> </div>
+</div>
+<div class="elementor-element elementor-element-66fabd36 elementor-align-start elementor-mobile-align-start elementor-icon-list--layout-traditional elementor-list-item-link-full_width elementor-widget elementor-widget-icon-list" data-e-type="widget" data-element_type="widget" data-id="66fabd36" data-widget_type="icon-list.default">
+<div class="elementor-widget-container">
+<ul class="elementor-icon-list-items">
+<li class="elementor-icon-list-item">
+<a href="/digital-classroom-2/">
+<span class="elementor-icon-list-text">Digital Classroom</span>
+</a>
+</li>
+<li class="elementor-icon-list-item">
+<a href="/programs/career_planning/">
+<span class="elementor-icon-list-text">Guidance</span>
+</a>
+</li>
+<li class="elementor-icon-list-item">
+<a href="/programs/career_planning/">
+<span class="elementor-icon-list-text">Career Counseling</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-23 elementor-top-column elementor-element elementor-element-3d5b3e88" data-e-type="column" data-element_type="column" data-id="3d5b3e88">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-7109b24b elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="7109b24b" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h2 class="elementor-heading-title elementor-size-default">Our Partners</h2> </div>
+</div>
+<section class="elementor-section elementor-inner-section elementor-element elementor-element-12b5b7b0 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="12b5b7b0">
+<div class="elementor-container elementor-column-gap-no">
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-2f2f9f1c" data-e-type="column" data-element_type="column" data-id="2f2f9f1c">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-2a2a2944 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="2a2a2944" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7383" height="358" sizes="(max-width: 853px) 100vw, 853px" src="/assets/media/2b9783b7d854-cambridge-white.png" srcset="/assets/media/2b9783b7d854-cambridge-white.png 853w, /assets/media/2d8a2642e94b-cambridge-white-300x126.png 300w, /assets/media/b570509a4592-cambridge-white-768x322.png 768w" width="853"/> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-adae088" data-e-type="column" data-element_type="column" data-id="adae088">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-432e7bca elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="432e7bca" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7384" height="189" sizes="(max-width: 387px) 100vw, 387px" src="/assets/media/351ffd1f3cd9-google-for-education-white.png" srcset="/assets/media/351ffd1f3cd9-google-for-education-white.png 387w, /assets/media/9d74ef0d2f47-google-for-education-white-300x147.png 300w" width="387"/> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="elementor-section elementor-inner-section elementor-element elementor-element-1133a1f2 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="1133a1f2">
+<div class="elementor-container elementor-column-gap-no">
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-3044cfca" data-e-type="column" data-element_type="column" data-id="3044cfca">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-5b2b65e1 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="5b2b65e1" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7385" height="196" sizes="(max-width: 777px) 100vw, 777px" src="/assets/media/f7cbf2d0f802-british-council-ielts-white.png" srcset="/assets/media/f7cbf2d0f802-british-council-ielts-white.png 777w, /assets/media/cb74d1a52b72-british-council-ielts-white-300x76.png 300w, /assets/media/a3441a724e90-british-council-ielts-white-768x194.png 768w" width="777"/> </div>
+</div>
+<div class="elementor-element elementor-element-1d1673e2 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="1d1673e2" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7386" height="175" sizes="(max-width: 714px) 100vw, 714px" src="/assets/media/2d9a3d29a9a4-tedx-white.png" srcset="/assets/media/2d9a3d29a9a4-tedx-white.png 714w, /assets/media/9fba68a51f8a-tedx-white-300x74.png 300w" width="714"/> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-inner-column elementor-element elementor-element-36593a6d" data-e-type="column" data-element_type="column" data-id="36593a6d">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-49687c1b elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="49687c1b" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7387" height="114" sizes="(max-width: 328px) 100vw, 328px" src="/assets/media/20a4cd7bf912-sat-college-board-white.png" srcset="/assets/media/20a4cd7bf912-sat-college-board-white.png 328w, /assets/media/d9e126bd2eb2-sat-college-board-white-300x104.png 300w" width="328"/> </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="elementor-element elementor-element-2f182ac7 elementor-widget elementor-widget-image" data-e-type="widget" data-element_type="widget" data-id="2f182ac7" data-widget_type="image.default">
+<div class="elementor-widget-container">
+<img alt="" class="attachment-full size-full wp-image-7388" height="80" sizes="(max-width: 373px) 100vw, 373px" src="/assets/media/72d3e0682570-steam-white.png" srcset="/assets/media/72d3e0682570-steam-white.png 373w, /assets/media/0412b3fefd4a-steam-white-300x64.png 300w" width="373"/> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-29 elementor-top-column elementor-element elementor-element-4fc98d41" data-e-type="column" data-element_type="column" data-id="4fc98d41">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-54225b84 elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="54225b84" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h2 class="elementor-heading-title elementor-size-default">Contact Us</h2> </div>
+</div>
+<div class="elementor-element elementor-element-66b2a7b elementor-view-stacked elementor-position-inline-start elementor-shape-circle elementor-mobile-position-block-start elementor-widget elementor-widget-icon-box" data-e-type="widget" data-element_type="widget" data-id="66b2a7b" data-widget_type="icon-box.default">
+<div class="elementor-widget-container">
+<div class="elementor-icon-box-wrapper">
+<div class="elementor-icon-box-icon">
+<a aria-label="Email" class="elementor-icon" href="mailto:info@pribadidepok.sch.id" tabindex="-1">
+<i aria-hidden="true" class="fas fa-envelope"></i> </a>
+</div>
+<div class="elementor-icon-box-content">
+<h4 class="elementor-icon-box-title">
+<a href="mailto:info@pribadidepok.sch.id">
+							Email						</a>
+</h4>
+<p class="elementor-icon-box-description">
+						info@pribadidepok.sch.id					</p>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-element elementor-element-670a2fab elementor-view-stacked elementor-position-inline-start elementor-shape-circle elementor-mobile-position-block-start elementor-widget elementor-widget-icon-box" data-e-type="widget" data-element_type="widget" data-id="670a2fab" data-widget_type="icon-box.default">
+<div class="elementor-widget-container">
+<div class="elementor-icon-box-wrapper">
+<div class="elementor-icon-box-icon">
+<a aria-label="Call" class="elementor-icon" href="https://wa.me/+6281292900095" tabindex="-1">
+<i aria-hidden="true" class="fas fa-phone-alt"></i> </a>
+</div>
+<div class="elementor-icon-box-content">
+<h4 class="elementor-icon-box-title">
+<a href="https://wa.me/+6281292900095">
+							Call						</a>
+</h4>
+<p class="elementor-icon-box-description">
+						0812 9290 0095					</p>
+</div>
+</div>
+</div>
+</div>
+<div class="elementor-element elementor-element-72afbcde elementor-view-stacked elementor-position-inline-start elementor-shape-circle elementor-mobile-position-block-start elementor-widget elementor-widget-icon-box" data-e-type="widget" data-element_type="widget" data-id="72afbcde" data-widget_type="icon-box.default">
+<div class="elementor-widget-container">
+<div class="elementor-icon-box-wrapper">
+<div class="elementor-icon-box-icon">
+<a aria-label="Visit" class="elementor-icon" href="https://maps.app.goo.gl/26Yibxn1i456ajYNA" rel="noopener" tabindex="-1" target="_blank">
+<i aria-hidden="true" class="fas fa-map-marker-alt"></i> </a>
+</div>
+<div class="elementor-icon-box-content">
+<h4 class="elementor-icon-box-title">
+<a href="https://maps.app.goo.gl/26Yibxn1i456ajYNA" rel="noopener" target="_blank">
+							Visit						</a>
+</h4>
+<p class="elementor-icon-box-description">
+						Map Location					</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<footer class="elementor-section elementor-top-section elementor-element elementor-element-28484394 elementor-section-content-middle elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-e-type="section" data-element_type="section" data-id="28484394" data-settings='{"background_background":"gradient"}'>
+<div class="elementor-container elementor-column-gap-default">
+<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-5c030070" data-e-type="column" data-element_type="column" data-id="5c030070">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-41160edd elementor-widget elementor-widget-heading" data-e-type="widget" data-element_type="widget" data-id="41160edd" data-widget_type="heading.default">
+<div class="elementor-widget-container">
+<h3 class="elementor-heading-title elementor-size-default">© 2026 Sekolah Pribadi Depok. All rights reserved.</h3> </div>
+</div>
+</div>
+</div>
+<div class="elementor-column elementor-col-50 elementor-top-column elementor-element elementor-element-2b895209" data-e-type="column" data-element_type="column" data-id="2b895209">
+<div class="elementor-widget-wrap elementor-element-populated">
+<div class="elementor-element elementor-element-63467b27 e-grid-align-right e-grid-align-mobile-left elementor-shape-rounded elementor-grid-0 elementor-widget elementor-widget-social-icons" data-e-type="widget" data-element_type="widget" data-id="63467b27" data-widget_type="social-icons.default">
+<div class="elementor-widget-container">
+<div class="elementor-social-icons-wrapper elementor-grid" role="list">
+<span class="elementor-grid-item" role="listitem">
+<a class="elementor-icon elementor-social-icon elementor-social-icon-instagram elementor-repeater-item-2f64e2a" href="https://www.instagram.com/sekolahpribadi/" rel="noopener" target="_blank">
+<span class="elementor-screen-only">Instagram</span>
+<i aria-hidden="true" class="fab fa-instagram"></i> </a>
+</span>
+<span class="elementor-grid-item" role="listitem">
+<a class="elementor-icon elementor-social-icon elementor-social-icon-youtube elementor-repeater-item-dbaeb71" href="https://www.youtube.com/channel/UCvZKQGdDFteGWaQFybLKQAA" rel="noopener" target="_blank">
+<span class="elementor-screen-only">Youtube</span>
+<i aria-hidden="true" class="fab fa-youtube"></i> </a>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</footer>
+</div>
+</div>
+<a aria-label="Scroll to the top of the page" class="scroll-top-right" href="#" id="scroll-top"><i aria-hidden="true" class="fa fa-angle-up" role="img"></i></a>
+
+<a aria-label="Chat on WhatsApp" class="owpc-wa-float" href="https://wa.me/6281292900095" rel="noopener" target="_blank" title="Chat on WhatsApp">
+<svg aria-hidden="true" focusable="false" height="30" viewbox="0 0 32 32" width="30"><path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0 0 16.04 29C23.2 29 29 23.18 29 16S23.2 3 16.04 3zm0 23.62c-1.98 0-3.92-.53-5.61-1.54l-.4-.24-3.97 1.04 1.06-3.87-.26-.4A10.6 10.6 0 0 1 5.4 16c0-5.86 4.77-10.63 10.64-10.63 5.86 0 10.6 4.77 10.6 10.63 0 5.87-4.75 10.62-10.6 10.62zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.3-.1-.5-.16-.72.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.1-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.66s1.14 3.08 1.3 3.3c.16.2 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.45.2 2 .12.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z" fill="currentColor"></path></svg>
+</a>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script id="oceanwp-child-header-logo-tooltip-js" src="/assets/scripts/5f27e2c9b5f1-header-logo-tooltip.js"></script>
+<script id="oceanwp-child-language-switch-js-extra">
+var oceanwpChildLang = {"current":"en"};
+//# sourceURL=oceanwp-child-language-switch-js-extra
+</script>
+<script id="oceanwp-child-language-switch-js" src="/assets/scripts/3052d7410c1b-language-switch.js"></script>
+<script id="oceanwp-child-mobile-nav-js" src="/assets/scripts/b40862d38376-mobile-nav.js"></script>
+
+
+
+
+
+
+
+
+
+<script defer="True" src="/assets/widgets.js"></script></body>
+</html>
+

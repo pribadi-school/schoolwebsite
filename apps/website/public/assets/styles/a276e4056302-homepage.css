@@ -1,0 +1,2061 @@
+/**
+ * Custom homepage template styles.
+ * Only enqueued when page-homepage-custom.php is the active template
+ * (see oceanwp_child_enqueue_homepage_template_assets() in functions.php).
+ */
+
+/* ---------------------------------------------------------------
+   Design tokens - see design-system/sekolah-pribadi-depok/MASTER.md
+   (generated with the ui-ux-pro-max skill, hand-corrected to this
+   project's real brand rather than the tool's generic suggestion).
+   Scoped to #homepage-custom rather than :root so it can't leak into
+   Elementor-rendered pages that don't opt into this design system.
+   --------------------------------------------------------------- */
+#homepage-custom {
+	--color-primary: #18a8fa;
+	--color-primary-dark: #0d8fdb;
+	--color-gradient-start: #0172bb;
+	--color-gradient-end: #01a6a1;
+	--color-accent: #f26522;
+	--color-on-primary: #ffffff;
+	--color-foreground: #12233c;
+	--color-foreground-alt: #1c2733;
+	--color-muted-foreground: #5a6472;
+	/* Three light tones, not two. --color-surface stays pure white and is
+	   now only what MASTER.md always said it was - the *raised* tone, for
+	   cards, tooltips and buttons. The page itself sits on
+	   --color-surface-page, a few percent down from white, because a full
+	   page of #fff is tiring to read against; the alternating sections step
+	   down again from there so that rhythm survives the change instead of
+	   flattening into one tone. White components now lift further off the
+	   page than they did, which is the point. */
+	--color-surface: #ffffff;
+	--color-surface-page: #f2f5f9;
+	--color-surface-muted: #e9eef5;
+	--color-border: rgba(18, 35, 60, 0.08);
+	--color-dark-surface: #0a0a0c;
+
+	/* Dark-surface variants of the brand gradient. The base gradient
+	   (#0172bb -> #01a6a1) is mixed for light backgrounds and goes muddy
+	   on the achievement section's near-black tiles, so these lightened
+	   stops are the on-dark counterpart - the same relationship the
+	   design system already documents for elevation on dark surfaces. */
+	--color-gradient-start-on-dark: #2bb6ff;
+	--color-gradient-end-on-dark: #4fe0da;
+
+	/* Teal accent used specifically on the intro/quote band (icon +
+	   underline rule) - distinct from --color-primary so this one section
+	   can be retuned without affecting every other blue element site-wide. */
+	--color-quote-accent: #0097b2;
+
+	/* Alumni map route line while its country is hovered or selected. A deep red
+	   (by direction), against the quiet blue the other routes keep; see MASTER.md. */
+	--color-route: #c52a25;
+
+	--elevation-1: 0 1px 3px rgba(18, 35, 60, 0.08);
+	--elevation-2: 0 8px 20px rgba(18, 35, 60, 0.1);
+	--elevation-3: 0 20px 40px -12px rgba(18, 35, 60, 0.18);
+	--elevation-4: 0 30px 56px -14px rgba(18, 35, 60, 0.28);
+
+	--radius-sm: 10px;
+	--radius-md: 14px;
+	--radius-lg: 20px;
+
+	--motion-fast: 200ms;
+	--motion-base: 250ms;
+	--motion-slow: 300ms;
+	/* Entrance motion, not tap feedback, so it sits outside the 200-300ms
+	   interaction range. Kept inside the 400-600ms band a standard scroll
+	   reveal wants - the previous 650ms overshot it and read as sluggish -
+	   but at the top of that band rather than the middle, now that the
+	   reveal starts before the element reaches the fold (see the rootMargin
+	   in assets/js/scroll-reveal.js) and so has room to breathe instead of
+	   having to finish in front of the reader.
+	   The curve is easeOutCubic - equivalent to GSAP's power2.out, the
+	   deceleration curve this pattern calls for. (It was previously named
+	   "quad", which is a different, weaker curve: quad is
+	   0.25/0.46/0.45/0.94. The value was always cubic; only the name was
+	   wrong.) */
+	--motion-reveal: 600ms;
+	--ease-out-cubic: cubic-bezier(0.22, 0.61, 0.36, 1);
+	/* Opacity gets an even ramp instead of the transform's deceleration
+	   curve. easeOutCubic is ~86% complete by the halfway point, which is
+	   right for travel settling into place but on a fade means the element
+	   is essentially fully opaque in the first third of the duration - it
+	   reads as snapping on rather than arriving. */
+	--ease-fade: cubic-bezier(0.4, 0, 0.2, 1);
+	/* One stagger step, used everywhere. Multiples of this only. */
+	--motion-stagger: 80ms;
+
+	/* clip, not hidden: overflow:hidden on an ancestor turns it into a
+	   scroll container, which silently breaks position:sticky on the hero
+	   below. overflow:clip does the same clipping without that side effect.
+	   (The achievement marquee clips itself via .hp-achieve-strip, so
+	   nothing here depends on this for horizontal containment.) */
+	overflow-x: clip;
+	background: var(--color-surface-page);
+	-webkit-font-smoothing: antialiased;
+}
+
+#homepage-custom .hp-container {
+	width: 1200px;
+	max-width: 90%;
+	margin: 0 auto;
+}
+
+#homepage-custom .hp-section {
+	padding: 90px 0;
+}
+
+/* Alternate background rhythm between sections. The magazine section sets
+   its own textured background further down. */
+#homepage-custom .hp-cards-section {
+	background: var(--color-surface-muted);
+}
+
+/* ---------------------------------------------------------------
+   Kabar Terkini / Latest News carousel
+   (template-parts/hot-news.php + assets/js/hot-news.js)
+
+   The one saturated band in the page body: the brand gradient runs
+   edge to edge and the slide sits on top of it, so the section reads
+   as a single deliberate block rather than a photo with a coloured
+   border around it.
+
+   Ornament here is texture and depth rather than drawn shapes - the
+   same vocabulary the intro and achievement bands already use (a
+   masked dot grid, soft off-centre blooms), just tuned to sit on
+   colour instead of on white.
+   --------------------------------------------------------------- */
+#homepage-custom .hp-hotnews {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: linear-gradient(115deg, var(--color-gradient-start), var(--color-gradient-end));
+	color: var(--color-on-primary);
+}
+
+/* Soft light blooms, off-centre and at different corners, plus a faint
+   diagonal sheen - so the flat gradient gains some depth without anything
+   reading as a "shape". A third, smaller bloom breaks the two-blob
+   symmetry the original pair had. */
+#homepage-custom .hp-hotnews::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.10) 50%, transparent 62%),
+		radial-gradient(ellipse 720px 520px at 8% 12%, rgba(255, 255, 255, 0.20), transparent 62%),
+		radial-gradient(ellipse 820px 560px at 94% 88%, rgba(255, 255, 255, 0.14), transparent 66%),
+		radial-gradient(ellipse 420px 420px at 82% 6%, rgba(255, 255, 255, 0.16), transparent 60%),
+		/* Faint edge darkening for depth - farthest-corner so it always
+		   reaches past the box's corners and never clamps to a hard ring. */
+		radial-gradient(ellipse farthest-corner at 50% 50%, transparent 60%, rgba(18, 35, 60, 0.16) 100%);
+}
+
+/* Dot grid, faded out through the middle so it never sits behind the
+   headline copy - same treatment as the intro band's grid. */
+#homepage-custom .hp-hotnews::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: radial-gradient(rgba(255, 255, 255, 0.28) 1px, transparent 1px);
+	background-size: 26px 26px;
+	-webkit-mask-image: radial-gradient(ellipse 820px 420px at 50% 46%, transparent 38%, #000 100%);
+	mask-image: radial-gradient(ellipse 820px 420px at 50% 46%, transparent 38%, #000 100%);
+}
+
+/* ---- Stage: centred "peek" carousel ----
+
+   The active photo sits centred and its neighbours stay in view on both
+   sides, so there is always a visible "next" to pull the eye along. Every
+   slide shares one grid cell and is placed by its slot offset --k (0 is the
+   active slide, 1 the next, -1 the previous), set by hot-news.js; moving the
+   carousel just renumbers the slots and lets the transition carry each
+   photo to its new place. The template writes the same --k values
+   server-side, so the layout is right before the script runs. */
+#homepage-custom .hp-hotnews-stage {
+	/* Cinema-wide frame that takes most of the width. The gap is generous
+	   on purpose: with the frame this wide it leaves only a narrow edge of
+	   the previous and next photos showing - a tease, not a second photo. */
+	--hn-w: min(1180px, 68vw);
+	--hn-gap: clamp(40px, 7vw, 110px);
+	--hn-ratio: 1.85 / 1;
+	/* Slower than the page's other motion on purpose: this is a large,
+	   slow-moving picture, not a control responding to a tap. The headline
+	   starts rising partway through the photo's move and takes its time. */
+	--hn-slide: 1100ms;
+	--hn-text: 1300ms;
+	--hn-text-delay: 450ms;
+	/* How far the headline travels up as it arrives. */
+	--hn-text-rise: 72px;
+	/* The peeking photos sit this much lower than the active one - staggered
+	   rather than lined up in a strip. */
+	--hn-drop: clamp(28px, 4.5vw, 72px);
+	position: relative;
+}
+
+/* Full width, clipped horizontally only: the peeking slides run off the
+   page edges, while the active photo's shadow is still free to fall below
+   it. The bottom padding is room for the lowered neighbours, so they end
+   above the progress bar instead of running into it. */
+#homepage-custom .hp-hotnews-viewport {
+	position: relative;
+	overflow-x: clip;
+	padding-bottom: var(--hn-drop);
+}
+
+#homepage-custom .hp-hotnews-track {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* The slide itself is unclipped - the photo's crop lives on
+   .hp-hotnews-frame inside it - so the headline can hang out past the
+   photo's edge. */
+#homepage-custom .hp-hotnews-slide {
+	--k: 0;
+	grid-area: 1 / 1;
+	justify-self: center;
+	position: relative;
+	width: var(--hn-w);
+	/* % in translate is the slide's own width, so one slot is exactly one
+	   slide plus the gap at every screen size. Every slot but the active one
+	   is also lowered by --hn-drop, so a photo rises into line as it slides
+	   into the centre and sinks back as it leaves. */
+	translate: calc(var(--k) * (100% + var(--hn-gap))) var(--hn-drop);
+	/* Neighbours sit back a little - slightly smaller and dimmer - so the
+	   centre photo reads as the one being shown. */
+	scale: 0.97;
+	opacity: 0.5;
+	cursor: pointer;
+	transition:
+		/* --ease-fade rather than the deceleration curve the rest of the page
+		   moves on: easeOutCubic covers ~60% of the distance in the first
+		   quarter, which made even a long slide read as a quick snap. This
+		   curve eases in as well, so the photo visibly glides. */
+		translate var(--hn-slide) var(--ease-fade),
+		scale var(--hn-slide) var(--ease-fade),
+		opacity var(--hn-slide) var(--ease-fade);
+}
+
+#homepage-custom .hp-hotnews-slide.is-active {
+	z-index: 1;
+	translate: calc(var(--k) * (100% + var(--hn-gap))) 0;
+	scale: 1;
+	opacity: 1;
+	cursor: auto;
+}
+
+/* Set by the script for the one frame in which a slide jumps from one end
+   of the loop to the other. It is off-screen at both ends of that jump;
+   without this it would visibly fly across behind the others. */
+#homepage-custom .hp-hotnews-slide.is-wrapping {
+	transition: none;
+}
+
+#homepage-custom .hp-hotnews-slide:not(.is-active):hover {
+	opacity: 0.75;
+}
+
+#homepage-custom .hp-hotnews-frame {
+	position: relative;
+	aspect-ratio: var(--hn-ratio);
+	overflow: hidden;
+	/* Square corners, by direction. */
+	box-shadow: var(--elevation-4);
+}
+
+#homepage-custom .hp-hotnews-photo {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	/* Biased above centre: these are photos of people, and a letterbox crop
+	   of a taller frame otherwise takes the slice through the middle and
+	   cuts heads off at the top. */
+	object-position: center 30%;
+}
+
+/* Scrim behind the part of the headline that lands on the photo. Angled
+   from the top left, where the text sits - a flat overlay across the
+   whole photo would dull the image for no benefit. */
+#homepage-custom .hp-hotnews-frame::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		to bottom right,
+		rgba(6, 24, 44, 0.39) 0%,
+		rgba(6, 24, 44, 0.21) 32%,
+		rgba(6, 24, 44, 0.02) 58%,
+		transparent 100%
+	);
+	transition: opacity var(--hn-slide) var(--ease-fade);
+}
+
+/* The peeks are there to be seen as photos, so they drop the scrim along
+   with their headline. */
+#homepage-custom .hp-hotnews-slide:not(.is-active) .hp-hotnews-frame::after {
+	opacity: 0;
+}
+
+/* Top-left, starting out on the band's gradient and running on over the
+   photo - the headline belongs to the section as much as to the picture.
+   The overhang is capped at 72px: enough to read as breaking out of the
+   frame, without pushing the headline off towards the page edge. */
+#homepage-custom .hp-hotnews-copy {
+	position: absolute;
+	top: clamp(28px, 3.6vw, 56px);
+	left: calc(-1 * min(72px, var(--hn-gap) * 0.75));
+	/* Above the frame and its scrim. */
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	max-width: min(560px, 48%);
+	/* Only the active slide's headline shows. It rises in once its photo has
+	   mostly arrived, rather than travelling in with it. */
+	opacity: 0;
+	translate: 0 var(--hn-text-rise);
+	pointer-events: none;
+	/* Leaving is quick, so the outgoing headline is gone before the photos
+	   have really moved; arriving (below) is the slow part. */
+	transition:
+		opacity var(--motion-slow) var(--ease-fade),
+		translate var(--motion-slow) var(--ease-out-cubic);
+}
+
+#homepage-custom .hp-hotnews-slide.is-active .hp-hotnews-copy {
+	opacity: 1;
+	translate: 0 0;
+	pointer-events: auto;
+	transition:
+		opacity var(--hn-text) var(--ease-fade) var(--hn-text-delay),
+		translate var(--hn-text) var(--ease-out-cubic) var(--hn-text-delay);
+}
+
+/* First appearance: the first headline is active from page load, so on its
+   own it would simply ride in with the stage's entrance. Held down and
+   hidden until scroll-reveal marks the stage visible, it instead gets the
+   same slow rise as every later headline, once the photo has come up. */
+#homepage-custom .hp-hotnews-stage:not(.is-visible) .hp-hotnews-slide.is-active .hp-hotnews-copy {
+	opacity: 0;
+	translate: 0 var(--hn-text-rise);
+}
+
+#homepage-custom .hp-hotnews-title {
+	margin: 0;
+	font-family: 'Inter', sans-serif;
+	font-size: clamp(1.5em, 2.7vw, 2.6em);
+	font-weight: 700;
+	line-height: 1.18;
+	letter-spacing: -0.6px;
+	color: var(--color-on-primary);
+	text-wrap: balance;
+	/* The headline crosses from the flat gradient onto an arbitrary photo;
+	   a soft shadow keeps it legible over whatever the photo has there. */
+	text-shadow: 0 2px 18px rgba(6, 24, 44, 0.35);
+}
+
+/* ---- Controls ---- */
+/* Progress bar: one segment per item, together spanning the full width of
+   the section. Static - the current item's segment is solid white, the
+   rest dim; nothing counts down. */
+#homepage-custom .hp-hotnews-dots {
+	display: flex;
+	gap: 8px;
+	margin-top: 30px;
+	padding-inline: clamp(16px, 2.5vw, 40px);
+}
+
+/* The button is a 20px-tall hit area; the visible bar is only the 2px
+   line drawn through its middle. */
+#homepage-custom .hp-hotnews-dot {
+	position: relative;
+	flex: 1 1 0;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+#homepage-custom .hp-hotnews-dot::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: 2px;
+	margin-top: -1px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.3);
+	transition: background-color var(--hn-text) var(--ease-fade);
+}
+
+#homepage-custom .hp-hotnews-dot:hover::before {
+	background: rgba(255, 255, 255, 0.55);
+}
+
+#homepage-custom .hp-hotnews-dot.is-active::before {
+	background: var(--color-on-primary);
+}
+
+#homepage-custom .hp-hotnews-dot:focus-visible {
+	outline: 2px solid var(--color-on-primary);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* The stage takes focus for keyboard control, but it is a container, not a
+   button - the ring should read as "this is now driveable", not as a
+   pressable thing. */
+#homepage-custom .hp-hotnews-stage:focus-visible {
+	outline: 2px solid rgba(255, 255, 255, 0.8);
+	outline-offset: 8px;
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-hotnews-stage {
+		--hn-w: 76vw;
+		--hn-gap: 18px;
+		--hn-drop: 18px;
+		--hn-text-rise: 40px;
+		/* --hn-ratio is already 16/9 from the base rule - nothing to override here now. */
+	}
+
+	/* No room to hang the headline over the photo at this width, so it
+	   moves below it - still outside the frame, just stacked. */
+	#homepage-custom .hp-hotnews-copy {
+		position: static;
+		max-width: none;
+		margin-top: 18px;
+		gap: 10px;
+	}
+
+	#homepage-custom .hp-hotnews-title {
+		font-size: 1.3em;
+		text-shadow: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-hotnews-slide,
+	#homepage-custom .hp-hotnews-frame::after,
+	#homepage-custom .hp-hotnews-copy,
+	#homepage-custom .hp-hotnews-slide.is-active .hp-hotnews-copy {
+		transition: none;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Hero (video background, no overlaid content - the transparent
+   header sits on top of this, handled by transparent-header.css/js)
+   --------------------------------------------------------------- */
+
+/* Pinned: the video holds at the top of the viewport while the content
+   sheet below scrolls up over it. This replaces the old gradient fade -
+   there is no seam to disguise any more, because the sheet physically
+   covers the video instead of blending into it. */
+#homepage-custom .hp-hero.hero-video {
+	position: sticky;
+	top: 0;
+	z-index: 0;
+	min-height: 100vh;
+	overflow: hidden;
+	background: #000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#homepage-custom .hp-hero video {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	min-width: 100%;
+	min-height: 100%;
+	width: auto;
+	height: auto;
+	transform: translate(-50%, -50%);
+	object-fit: cover;
+}
+
+/* Darken the video so the headline stays readable regardless of what's
+   playing underneath it. Bumped darker than a typical hero scrim because
+   some source frames (e.g. a bright whiteboard) are light enough to wash
+   the white headline out otherwise. */
+#homepage-custom .hp-hero-overlay {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.7));
+	z-index: 1;
+}
+
+#homepage-custom .hp-hero-content {
+	position: relative;
+	z-index: 2;
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 0 24px;
+	text-align: center;
+	transition: opacity 260ms ease, transform 260ms ease;
+}
+
+/* Toggled by assets/js/hero-text-scroll.js as soon as the visitor scrolls. */
+#homepage-custom .hp-hero-content--hidden {
+	opacity: 0;
+	transform: translateY(-16px);
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-hero-content {
+		transition: none;
+	}
+}
+
+#homepage-custom .hp-hero-eyebrow {
+	font-family: 'Inter', sans-serif;
+	font-weight: 300;
+	font-size: clamp(1.1em, 2.2vw, 1.4em);
+	letter-spacing: 0.5px;
+	color: #fff;
+	opacity: 0.85;
+	margin: 0 0 6px;
+}
+
+#homepage-custom .hp-hero-headline {
+	font-family: 'Inter', sans-serif;
+	font-weight: 700;
+	font-size: clamp(1.8em, 4.2vw, 2.9em);
+	line-height: 1.2;
+	letter-spacing: -0.3px;
+	color: #fff;
+	margin: 0;
+}
+
+#homepage-custom .hp-hero-headline em {
+	color: #fff;
+	font-style: italic;
+	font-weight: 700;
+}
+
+/* Trigger point for the header's transparent -> solid swap, standing in
+   for the hero now that the hero no longer scrolls. See the note in
+   page-homepage-custom.php and assets/js/transparent-header.js. */
+#homepage-custom .hp-hero-sentinel {
+	height: 1px;
+	margin-top: -1px;
+	pointer-events: none;
+}
+
+/* The sheet that rises over the pinned hero. Opaque background is
+   load-bearing, not decoration: without it the video shows through every
+   section that doesn't set its own background. The upward shadow is what
+   sells the depth - it lands on the video as the sheet approaches, so the
+   two layers read as separate planes rather than one flat scroll. */
+#homepage-custom .hp-below-hero {
+	position: relative;
+	z-index: 1;
+	background: var(--color-surface-page);
+	box-shadow: 0 -30px 60px -18px rgba(0, 0, 0, 0.45);
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-hero.hero-video {
+		min-height: 70vh;
+	}
+}
+
+/* Pinning the hero while content slides over it is differential motion,
+   which is the class of effect prefers-reduced-motion exists to suppress.
+   Falling back to normal flow means the hero simply scrolls away; the
+   sheet's shadow still softens the join. */
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-hero.hero-video {
+		position: relative;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Intro ("We Don't Just Teach, We Inspire")
+   --------------------------------------------------------------- */
+
+/* The soft brand wash is what keeps this band from reading as a blank
+   white gap between the video and the cards. It's a background, not a
+   panel - no edges, so it adds depth without reintroducing the boxed
+   look this section deliberately moved away from. */
+#homepage-custom .hp-intro {
+	position: relative;
+	z-index: 5;
+	text-align: center;
+	padding-top: 96px;
+	padding-bottom: 96px;
+	background:
+		radial-gradient(ellipse 900px 420px at 50% 45%, rgba(24, 168, 250, 0.08), transparent 70%),
+		var(--color-surface-page);
+}
+
+/* Dot grid, masked to fade out where the copy sits. The mask is the whole
+   point: an unmasked grid runs straight under the statement and makes it
+   harder to read, whereas this only shows in the empty margins that made
+   the band look bare in the first place. Dot colour is --color-foreground
+   (#12233c = rgb(18,35,60)) at low alpha, matching how the elevation
+   tokens express the same navy. */
+#homepage-custom .hp-intro::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: radial-gradient(rgba(18, 35, 60, 0.16) 1px, transparent 1px);
+	background-size: 24px 24px;
+	-webkit-mask-image: radial-gradient(ellipse 640px 280px at 50% 48%, transparent 38%, #000 100%);
+	mask-image: radial-gradient(ellipse 640px 280px at 50% 48%, transparent 38%, #000 100%);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+@media only screen and (max-width: 767px) {
+	/* Tighter grid and a smaller clear area, so the dots still read as
+	   texture rather than crowding the copy on a narrow screen. */
+	#homepage-custom .hp-intro::before {
+		background-size: 18px 18px;
+		-webkit-mask-image: radial-gradient(ellipse 300px 220px at 50% 48%, transparent 30%, #000 100%);
+		mask-image: radial-gradient(ellipse 300px 220px at 50% 48%, transparent 30%, #000 100%);
+	}
+}
+
+/* Full-width statement band: no card, no surface of its own. The copy
+   sits directly on the section so it reads as part of the page rather
+   than a panel dropped onto it, and the hero's gradient fade above runs
+   straight into this white background with nothing breaking the seam. */
+#homepage-custom .hp-intro-statement {
+	max-width: 980px;
+	margin: 0 auto;
+}
+
+/* Scroll-triggered reveal (assets/js/scroll-reveal.js adds .is-visible via
+   IntersectionObserver, once per element). Reusable class: every section
+   below the hero marks its content .hp-reveal to get the same treatment.
+   easeOutQuad rather than a spring/back curve - it settles without any
+   overshoot, so the motion reads as calm instead of bouncy. */
+/* Descends into place (starts above, settles down) rather than rising up
+   from below - matches the direction of travel of scrolling down the page,
+   so content arrives moving the same way the viewport is moving instead of
+   against it. */
+/* Driven by animation rather than transition, deliberately. `transition` is
+   one list per element, so any reveal target that declares its own - the
+   cards and magazine items both do, for their hover lift - replaced this
+   rule's list wholesale and silently dropped the opacity fade, leaving the
+   element to snap from 0 to 1 with no animation at all. Equal specificity,
+   later rule wins; nothing about it looked broken in the source. `animation`
+   is a separate property, so it composes with those hover transitions
+   instead of competing with them, and every reveal target behaves the same
+   way regardless of what else it styles.
+
+   Two animations rather than one so each property keeps its own curve (see
+   --ease-fade). A single animation-delay value applies to both, which is
+   what the inline stagger on the markup sets. */
+#homepage-custom .hp-reveal {
+	opacity: 0;
+	/* `translate`, not `transform`: same reasoning one level down - the cards
+	   use transform for their hover lift, and the independent property
+	   composes with it instead of overwriting it mid-reveal. */
+	translate: 0 -24px;
+}
+
+#homepage-custom .hp-reveal.is-visible {
+	animation: hp-reveal-fade var(--motion-reveal) var(--ease-fade) both,
+		hp-reveal-rise var(--motion-reveal) var(--ease-out-cubic) both;
+}
+
+@keyframes hp-reveal-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes hp-reveal-rise {
+	from {
+		translate: 0 -24px;
+	}
+	to {
+		translate: 0 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-reveal {
+		opacity: 1;
+		translate: none;
+	}
+
+	#homepage-custom .hp-reveal.is-visible {
+		animation: none;
+	}
+}
+
+/* Rising variant: starts below and slides up into place, over a longer
+   distance and a little more time than the default descent. Used by the
+   Latest News band, which is meant to arrive as an event rather than
+   settle in quietly like the sections around it. */
+#homepage-custom .hp-reveal.hp-reveal--up {
+	translate: 0 56px;
+}
+
+#homepage-custom .hp-reveal.hp-reveal--up.is-visible {
+	animation: hp-reveal-fade var(--motion-reveal) var(--ease-fade) both,
+		hp-reveal-up calc(var(--motion-reveal) + var(--motion-slow)) var(--ease-out-cubic) both;
+}
+
+@keyframes hp-reveal-up {
+	from {
+		translate: 0 56px;
+	}
+	to {
+		translate: 0 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-reveal.hp-reveal--up {
+		translate: none;
+	}
+
+	#homepage-custom .hp-reveal.hp-reveal--up.is-visible {
+		animation: none;
+	}
+}
+
+#homepage-custom .hp-quote-icon {
+	display: inline-block;
+	margin-bottom: 22px;
+	color: var(--color-quote-accent);
+	font-size: 1.3em;
+}
+
+/* Sole content of the section, so it scales up to carry the band on its
+   own rather than sitting at body-copy size. The size is also what keeps
+   the line length honest: at 980px wide, body-copy size would run ~88
+   characters per line, well past the 65-75 readable measure. Scaling the
+   type up fixes the measure without narrowing the block back down. */
+#homepage-custom .hp-intro-text {
+	font-family: 'Inter', sans-serif;
+	font-size: clamp(1.2em, 2.4vw, 1.75em);
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: -0.2px;
+	color: var(--color-foreground);
+	margin: 0;
+}
+
+/* Typographic texture so the statement isn't one flat gray block: the
+   three values the copy names get weight, and the headline phrase gets a
+   highlighter sweep. The sweep sits behind the text rather than recolouring
+   it, so the 4.5:1 contrast of the copy is untouched - recolouring to the
+   brand gradient would have failed it, since the teal end is only ~2.9:1
+   on white. */
+#homepage-custom .hp-intro-text strong {
+	font-weight: 600;
+	color: inherit;
+}
+
+#homepage-custom .hp-intro-text .hp-mark {
+	background-image: linear-gradient(transparent 60%, rgba(24, 168, 250, 0.24) 60%);
+	background-repeat: no-repeat;
+	padding: 0 2px;
+}
+
+/* Closes the composition and puts a touch of brand colour at the bottom
+   of an otherwise very quiet band. */
+#homepage-custom .hp-intro-rule {
+	display: block;
+	width: 64px;
+	height: 4px;
+	margin: 34px auto 0;
+	border-radius: 999px;
+	background: var(--color-quote-accent);
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-intro {
+		padding-top: 56px;
+		padding-bottom: 56px;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Section headings (shared by program-cards / achievements / etc.)
+   --------------------------------------------------------------- */
+
+#homepage-custom .hp-section-head {
+	text-align: center;
+	max-width: 700px;
+	margin: 0 auto 50px;
+}
+
+#homepage-custom .hp-section-head h2 {
+	font-family: 'Inter', sans-serif;
+	font-weight: 700;
+	font-size: 2.1em;
+	letter-spacing: -0.4px;
+	color: var(--color-foreground);
+	margin: 0;
+}
+
+/* Section-heading emphasis word: italic + the brand gradient rendered as
+   text fill rather than a background. Reuses --color-gradient-start/-end
+   (#0172bb/#01a6a1) rather than new hex, since that's the exact pair
+   MASTER.md already documents for "accent gradients" - this is one more
+   use of that same role, not a new colour. -webkit-background-clip is
+   still required even in browsers that no longer need the -webkit- prefix
+   for other properties; there is no unprefixed-only way to do this yet. */
+#homepage-custom .hp-heading-accent {
+	/* Upright, not italic, per later direction - the padding fix below was
+	   only ever compensating for italic glyphs' slanted ink poking past
+	   their upright advance-width box; with font-style back to normal that
+	   overhang doesn't exist, so no padding is needed here any more. */
+	background-image: linear-gradient(90deg, var(--color-gradient-start), var(--color-gradient-end));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
+
+/* No breakpoint had ever reduced this 2.1em heading size below desktop, so a
+   long heading + an italic accent word had the least breathing room right
+   where phone screens are narrowest. Not reproducible in a correctly
+   viewport-emulated 390px render (checked - it wraps cleanly), but this is
+   a defensive tightening regardless: smaller text on phones is standard
+   practice here anyway, and it removes any margin for edge-cropping on
+   devices/zoom levels this test rig can't reproduce (e.g. accessibility
+   text-size-adjust). */
+@media only screen and (max-width: 480px) {
+	#homepage-custom .hp-section-head h2 {
+		font-size: 1.7em;
+	}
+}
+
+/* Supporting line under a section heading on light backgrounds. The
+   achievement section overrides this to white for its dark backdrop. */
+#homepage-custom .hp-section-head p {
+	font-family: 'Montserrat', sans-serif;
+	line-height: 1.7;
+	color: var(--color-muted-foreground);
+	margin: 14px 0 0;
+}
+
+/* ---------------------------------------------------------------
+   Program cards (Digital Classroom / Career Planning / Character Building)
+   --------------------------------------------------------------- */
+
+/* This section breaks out of the shared 1200px container and runs the
+   full width of the viewport, with gutters that scale instead of a fixed
+   max-width. Only the grid goes full-bleed: .hp-section-head keeps its own
+   700px cap just below, because stretching the supporting paragraph across
+   1900px would blow well past a readable line length. */
+#homepage-custom .hp-cards-section .hp-container {
+	width: 100%;
+	max-width: none;
+	padding-left: clamp(20px, 3.5vw, 64px);
+	padding-right: clamp(20px, 3.5vw, 64px);
+}
+
+#homepage-custom .hp-cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: clamp(24px, 2.2vw, 40px);
+}
+
+#homepage-custom .hp-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--elevation-2);
+	transition: transform var(--motion-slow) ease, box-shadow var(--motion-slow) ease;
+}
+
+#homepage-custom .hp-card:hover {
+	transform: translateY(-8px);
+	box-shadow: var(--elevation-4);
+}
+
+#homepage-custom .hp-card-media {
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+}
+
+#homepage-custom .hp-card-media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform 0.4s ease;
+}
+
+#homepage-custom .hp-card:hover .hp-card-media img {
+	transform: scale(1.06);
+}
+
+#homepage-custom .hp-card-body {
+	padding: 28px 26px 30px;
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+}
+
+#homepage-custom .hp-card-body h3 {
+	font-family: 'Inter', sans-serif;
+	font-weight: 700;
+	color: var(--color-foreground);
+	font-size: 1.3em;
+	margin: 0 0 14px;
+}
+
+#homepage-custom .hp-card-body p {
+	color: var(--color-muted-foreground);
+	line-height: 1.7;
+	font-size: 0.96em;
+	flex: 1;
+	margin: 0 0 22px;
+}
+
+@media only screen and (max-width: 900px) {
+	#homepage-custom .hp-cards {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Shared button style
+   --------------------------------------------------------------- */
+
+/* Neutral elevation, not a saturated colour glow: the rest of the page
+   (cards, covers, program video frames) all lift on hover using the
+   navy-tinted --elevation-* scale, never a shadow tinted to match the
+   fill colour. A colour-matched glow shadow is one of the clearest
+   "generic AI landing page" tells - it's also the one thing the project's
+   own base style (Minimalism & Swiss Style, per MASTER.md) explicitly
+   warns against: sharp/neutral shadows only, no colour-tinted glows. */
+#homepage-custom .hp-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+	font-family: 'Inter', sans-serif;
+	font-weight: 600;
+	font-size: 0.86em;
+	padding: 13px 26px;
+	border-radius: 30px;
+	text-decoration: none;
+	box-shadow: var(--elevation-2);
+	transition: background-color var(--motion-base) ease,
+		transform var(--motion-base) ease,
+		box-shadow var(--motion-base) ease;
+	align-self: flex-start;
+}
+
+#homepage-custom .hp-btn:hover,
+#homepage-custom .hp-btn:focus {
+	background: var(--color-primary-dark);
+	color: var(--color-on-primary);
+	transform: translateY(-2px);
+	box-shadow: var(--elevation-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-btn {
+		transition: none;
+	}
+}
+
+#homepage-custom .hp-btn-outline {
+	background: transparent;
+	color: var(--color-on-primary);
+	border: 2px solid var(--color-on-primary);
+	box-shadow: none;
+}
+
+#homepage-custom .hp-btn-outline:hover,
+#homepage-custom .hp-btn-outline:focus {
+	background: var(--color-on-primary);
+	color: var(--color-primary);
+	box-shadow: var(--elevation-2);
+}
+
+/* ---------------------------------------------------------------
+   Pribadi Berbagi / Pribadi Mengajar
+   --------------------------------------------------------------- */
+
+/* Was flat white with no texture, sandwiched between the cards section's
+   tint and the achievement section's own wash - it read as an empty gap
+   rather than a section. Two soft, off-centre colour blooms (one per row,
+   teal then blue) give it presence without repeating the dot-grid texture
+   already used twice elsewhere on the page. */
+#homepage-custom .hp-programs-section {
+	position: relative;
+	isolation: isolate;
+	padding-top: 90px;
+	background:
+		radial-gradient(ellipse 620px 460px at 14% 22%, rgba(1, 166, 161, 0.08), transparent 65%),
+		radial-gradient(ellipse 620px 460px at 86% 78%, rgba(24, 168, 250, 0.09), transparent 65%),
+		var(--color-surface-page);
+}
+
+#homepage-custom .hp-program-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 60px;
+	align-items: center;
+	margin-bottom: 90px;
+}
+
+#homepage-custom .hp-program-row:last-child {
+	margin-bottom: 0;
+}
+
+#homepage-custom .hp-program-row:nth-child(even) .hp-program-video {
+	order: 2;
+}
+
+#homepage-custom .hp-program-video {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	background: #000;
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--elevation-3);
+	transition: transform var(--motion-base) ease, box-shadow var(--motion-base) ease;
+}
+
+#homepage-custom .hp-program-video:hover {
+	transform: translateY(-6px);
+	box-shadow: var(--elevation-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-program-video {
+		transition: none;
+	}
+}
+
+#homepage-custom .hp-program-video iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* The name is now carried by this image alone - the h3 that used to
+   repeat it in text is screen-reader-only (kept for heading-navigation
+   structure, not shown). Margin absorbs the gap the visible heading used
+   to provide before the body paragraph. */
+#homepage-custom .hp-program-logo {
+	max-width: 200px;
+	height: auto;
+	margin-bottom: 28px;
+}
+
+#homepage-custom .hp-program-text p {
+	line-height: 1.8;
+	color: var(--color-muted-foreground);
+	font-size: 0.98em;
+	margin: 0 0 22px;
+}
+
+#homepage-custom .hp-program-text .hp-btn {
+	margin-top: 0;
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-program-row,
+	#homepage-custom .hp-program-row:nth-child(even) {
+		grid-template-columns: 1fr;
+	}
+
+	#homepage-custom .hp-program-row:nth-child(even) .hp-program-video {
+		order: 0;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Achievements showcase: count-up stats + auto-scrolling card marquee.
+   Markup lives in template-parts/achievements-showcase.php. Counters are
+   driven by assets/js/achievements-counter.js; the marquee loop is
+   CSS-only - the card list is rendered twice back to back and the track
+   animates to -50%, which repeats seamlessly since both halves match.
+   --------------------------------------------------------------- */
+
+/* Light section. The medal-wall photo that used to back this needed a 70%
+   black scrim to keep text readable, which meant nobody could really see
+   the photo anyway - it was doing nothing but darkening the page. White
+   plus a soft wash carries the same weight without fighting the content.
+   Heading and body colours are inherited from the base .hp-section-head
+   rules now, so there are no light-on-light overrides left here. */
+#homepage-custom .hp-achieve-showcase {
+	position: relative;
+	background:
+		radial-gradient(ellipse 1100px 520px at 50% 28%, rgba(24, 168, 250, 0.10), transparent 70%),
+		var(--color-surface-page);
+	isolation: isolate;
+}
+
+/* Same masked dot grid as the intro band, so the two light "quiet"
+   sections share a texture rather than each inventing one. Cleared where
+   the heading and stats sit so it never sits under the copy. */
+#homepage-custom .hp-achieve-showcase::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: radial-gradient(rgba(18, 35, 60, 0.14) 1px, transparent 1px);
+	background-size: 26px 26px;
+	-webkit-mask-image: radial-gradient(ellipse 760px 380px at 50% 30%, transparent 42%, #000 100%);
+	mask-image: radial-gradient(ellipse 760px 380px at 50% 30%, transparent 42%, #000 100%);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+#homepage-custom .hp-achieve-stats {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 24px;
+	max-width: 900px;
+	margin: 0 auto 56px;
+}
+
+#homepage-custom .hp-achieve-stat {
+	text-align: center;
+}
+
+/* "See all achievements" button between the numbers and the photo strip.
+   Pulls up into the stats' bottom margin so the button reads as belonging
+   to the numbers rather than floating midway to the strip. Blue .hp-btn,
+   not the reference site's orange: MASTER.md keeps orange off button fills. */
+#homepage-custom .hp-achieve-cta {
+	margin: -16px 0 40px;
+	text-align: center;
+}
+
+#homepage-custom .hp-achieve-cta .hp-btn i {
+	transition: transform var(--motion-base) ease;
+}
+
+#homepage-custom .hp-achieve-cta .hp-btn:hover i,
+#homepage-custom .hp-achieve-cta .hp-btn:focus-visible i {
+	transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-achieve-cta .hp-btn i {
+		transition: none;
+	}
+}
+
+/* --color-gradient-start (#0172bb), not --color-primary (#18a8fa): the
+   light brand blue was fine on the old dark backdrop but only reaches
+   2.6:1 on white, which fails even the 3:1 large-text minimum. The deeper
+   blue measures 5.1:1 and clears AA outright. Same light-vs-dark variant
+   split the gradient tokens already document. */
+#homepage-custom .hp-achieve-stat-number {
+	display: block;
+	font-family: 'Inter', sans-serif;
+	font-weight: 800;
+	font-size: 3em;
+	line-height: 1;
+	color: var(--color-gradient-start);
+}
+
+#homepage-custom .hp-achieve-stat-label {
+	display: block;
+	margin-top: 10px;
+	font-family: 'Inter', sans-serif;
+	font-weight: 600;
+	font-size: 0.85em;
+	letter-spacing: 0.4px;
+	color: var(--color-muted-foreground);
+	text-transform: capitalize;
+}
+
+/* The scrolling photo strip itself (strip, track, tiles, hover reveal) moved
+   to assets/css/photo-strip.css - shared with the school pages' hero. What
+   stays here is the stats row and the button above it. */
+
+@media only screen and (max-width: 900px) {
+	#homepage-custom .hp-achieve-stats {
+		grid-template-columns: repeat(2, 1fr);
+		gap: 32px 24px;
+	}
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-achieve-stat-number {
+		font-size: 2.2em;
+	}
+}
+
+/* Pribadi Magazine styles moved to assets/css/magazine.css - the section
+   is a shared template part (template-parts/magazine.php) used by the
+   Prestasi page too. */
+
+/* ---------------------------------------------------------------
+   Alumni world map
+   Markup + projection: template-parts/alumni-map.php
+   Interaction:         assets/js/alumni-map.js
+   --------------------------------------------------------------- */
+
+/* Concentric radar rings rather than the dot-grid (intro, achievements) or
+   crosshatch (magazine) used elsewhere - deliberately a different texture
+   family so the page's light sections don't start reading as one background
+   repeated three times, and one that echoes the pins' own radar-ping
+   animation instead of being an arbitrary new pattern.
+
+   Sits behind everything (z-index:-1 inside this section's own stacking
+   context, via isolation:isolate) and stays low and faint on purpose: the
+   mask's centre and falloff are pulled well down and tightened so the
+   rings have fully disappeared before they reach the heading/copy - the
+   goal is a texture the map quietly sits on, not something competing with
+   the text for attention. */
+#homepage-custom .hp-alumni-map {
+	position: relative;
+	isolation: isolate;
+	background: var(--color-surface-muted);
+}
+
+#homepage-custom .hp-alumni-map::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-image: repeating-radial-gradient(
+		circle at 50% 74%,
+		rgba(18, 35, 60, 0.03) 0,
+		rgba(18, 35, 60, 0.03) 1px,
+		transparent 1px,
+		transparent 64px
+	);
+	-webkit-mask-image: radial-gradient(circle at 50% 74%, #000 0%, #000 32%, transparent 62%);
+	mask-image: radial-gradient(circle at 50% 74%, #000 0%, #000 32%, transparent 62%);
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-alumni-map::before {
+		background-image: repeating-radial-gradient(
+			circle at 50% 74%,
+			rgba(18, 35, 60, 0.03) 0,
+			rgba(18, 35, 60, 0.03) 1px,
+			transparent 1px,
+			transparent 40px
+		);
+	}
+}
+
+#homepage-custom .hp-map-wrap {
+	position: relative;
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+/* Must match the SVG viewBox ratio (360/140) exactly. The pins are placed
+   in percentages of this box, so any mismatch here would slide every pin
+   off the coastline. */
+#homepage-custom .hp-map-canvas {
+	position: relative;
+	aspect-ratio: 360 / 140;
+	width: 100%;
+}
+
+#homepage-custom .hp-map-svg {
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+
+/* Landmass: --color-foreground (#12233c = rgb(18,35,60)) at low alpha,
+   the same way the elevation tokens express this navy. Muted on purpose -
+   the map is a backdrop for the pins, not the subject. Darker than the
+   original 0.10 so it doesn't read as barely-there. */
+#homepage-custom .hp-map-land path {
+	fill: rgba(18, 35, 60, 0.20);
+	stroke: rgba(18, 35, 60, 0.32);
+	/* Screen pixels, not map units: the map zooms by narrowing the viewBox, and
+	   a unit-based outline would swell with it. */
+	stroke-width: 1px;
+	vector-effect: non-scaling-stroke;
+	stroke-linejoin: round;
+}
+
+/* Zoom: + / - buttons bottom-right, scale bar bottom-left (markup in
+   template-parts/alumni-map.php, behaviour in assets/js/alumni-map.js). Both are
+   `hidden` until the script runs. Zoomed in, the map can be dragged. touch-action
+   is only turned off while zoomed, so on a phone the page still scrolls normally
+   over the full-world view. */
+#homepage-custom .hp-map-canvas.is-zoomed {
+	cursor: grab;
+	touch-action: none;
+}
+
+#homepage-custom .hp-map-canvas.is-dragging {
+	cursor: grabbing;
+	user-select: none;
+}
+
+#homepage-custom .hp-map-zoom {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+#homepage-custom .hp-map-zoom[hidden],
+#homepage-custom .hp-map-zoom-btn[hidden],
+#homepage-custom .hp-map-scale[hidden] {
+	display: none;
+}
+
+#homepage-custom .hp-map-zoom-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgba(18, 35, 60, 0.16);
+	border-radius: var(--radius-full);
+	background: var(--color-surface);
+	color: var(--color-foreground);
+	font-family: 'Inter', sans-serif;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1;
+	box-shadow: var(--elevation-1);
+	cursor: pointer;
+	touch-action: manipulation;
+	transition: background var(--motion-base) ease, color var(--motion-base) ease, opacity var(--motion-base) ease;
+}
+
+#homepage-custom .hp-map-zoom-btn:hover:not(:disabled) {
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+}
+
+#homepage-custom .hp-map-zoom-btn:focus-visible {
+	outline: 2px solid var(--color-foreground);
+	outline-offset: 2px;
+}
+
+#homepage-custom .hp-map-zoom-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+#homepage-custom .hp-map-scale {
+	position: absolute;
+	left: 4px;
+	bottom: 4px;
+	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 3px;
+	padding: 4px 8px 5px;
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.8);
+	font-family: 'Inter', sans-serif;
+	font-size: 0.7em;
+	font-weight: 700;
+	line-height: 1;
+	color: var(--color-foreground);
+	pointer-events: none;
+}
+
+#homepage-custom .hp-map-scale-bar {
+	display: block;
+	height: 5px;
+	border: 1.5px solid var(--color-foreground);
+	border-top: 0;
+}
+
+/* Phones: the map is only ~150px tall, so the buttons go in a row, smaller,
+   instead of a column that would cover a third of it. */
+@media (max-width: 600px) {
+	#homepage-custom .hp-map-zoom {
+		flex-direction: row;
+		gap: 4px;
+	}
+
+	#homepage-custom .hp-map-zoom-btn {
+		width: 34px;
+		height: 34px;
+		font-size: 20px;
+	}
+}
+
+/* Routes from the school to each destination country (drawn in
+   template-parts/alumni-map.php). A thin, translucent blue line for all of
+   them so the map reads as one web; the route of the country being hovered or
+   selected turns deep red, solid and thicker (fading in rather than animating
+   a dash: dashes and vector-effect don't mix). vector-effect keeps the width in screen pixels
+   however the SVG is scaled. */
+#homepage-custom .hp-map-arc {
+	fill: none;
+	stroke: var(--color-primary);
+	stroke-opacity: 0.4;
+	stroke-width: 1.25px;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+	transition: stroke var(--motion-base) ease, stroke-opacity var(--motion-base) ease, stroke-width var(--motion-base) ease;
+}
+
+#homepage-custom .hp-map-arc.is-selected,
+#homepage-custom .hp-map-arc.is-hover {
+	stroke: var(--color-route);
+	stroke-opacity: 1;
+	stroke-width: 2.4px;
+}
+
+/* The school: a warm dot with a soft ring where every route starts, and its
+   name underneath (below, so it stays clear of the pins above it and the
+   Indonesian pin beside it). Sits under the pins so they stay clickable. */
+#homepage-custom .hp-map-home {
+	position: absolute;
+	z-index: 0;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}
+
+#homepage-custom .hp-map-home-dot {
+	display: block;
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--color-surface);
+	border-radius: 50%;
+	background: var(--color-accent);
+	box-shadow: 0 0 0 5px rgba(242, 101, 34, 0.22), var(--elevation-1);
+}
+
+#homepage-custom .hp-map-home-label {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 50%;
+	padding: 4px 10px;
+	border-radius: var(--radius-full);
+	background: var(--color-surface);
+	color: var(--color-foreground);
+	border: 1.5px solid var(--color-accent);
+	font-family: 'Inter', sans-serif;
+	font-size: 0.72em;
+	font-weight: 800;
+	line-height: 1.2;
+	white-space: nowrap;
+	box-shadow: var(--elevation-1);
+	transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-map-arc {
+		transition: none;
+	}
+
+}
+
+#homepage-custom .hp-map-point {
+	position: absolute;
+	/* left/top are set inline from the projection; this centres the pin on
+	   its coordinate rather than hanging it below-right of it. */
+	transform: translate(-50%, -50%);
+}
+
+/* 28px hit area for a 12px dot. WCAG 2.2 AA sets the web minimum at 24 CSS
+   px (native 44pt/48dp guidance does not define web conformance), and these
+   pins sit close together around Europe, so the padded target matters. */
+#homepage-custom .hp-map-pin {
+	display: block;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	touch-action: manipulation;
+	position: relative;
+}
+
+/* Classic teardrop map-pin, not a plain dot: a single SVG silhouette (outer
+   drop shape + a punched-out circular hole, combined with fill-rule:evenodd
+   in the one path) recoloured via mask rather than shipped as an <img>, so
+   it takes the brand blue like any other CSS colour and needs no separate
+   asset file. Anchored by its point, not its centre - translate(-50%,-100%)
+   sits the drop's tip exactly on the button's centre (the actual lng/lat
+   coordinate), with the body rising above it, same as every real map pin. */
+#homepage-custom .hp-map-pin::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 22px;
+	height: 29px;
+	transform: translate(-50%, -100%);
+	transform-origin: 50% 100%;
+	/* Brand blue, not the design system's orange accent - explicit choice
+	   for these markers over the "names/achievements/warmth" role orange
+	   otherwise plays here. */
+	background-color: var(--color-primary);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath fill-rule='evenodd' d='M12,0 C5.373,0 0,5.373 0,12 C0,21 12,32 12,32 C12,32 24,21 24,12 C24,5.373 18.627,0 12,0 Z M12,6.5 A5.5,5.5 0 1 0 12,17.5 A5.5,5.5 0 1 0 12,6.5 Z'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath fill-rule='evenodd' d='M12,0 C5.373,0 0,5.373 0,12 C0,21 12,32 12,32 C12,32 24,21 24,12 C24,5.373 18.627,0 12,0 Z M12,6.5 A5.5,5.5 0 1 0 12,17.5 A5.5,5.5 0 1 0 12,6.5 Z'/%3E%3C/svg%3E");
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+	filter: drop-shadow(0 1px 2px rgba(18, 35, 60, 0.35));
+	transition: transform var(--motion-base) ease, filter var(--motion-base) ease;
+	z-index: 1;
+}
+
+/* Radar-blip ring: expands out from the pin's tip (the real coordinate) and
+   fades, looping. Independent of the pin drawn above it, and unaffected by
+   its hover/focus scale, so the actual click/hover target stays a stable,
+   unmoving reference point throughout the animation - motion on the thing
+   you're aiming at would fight the pointer instead of just drawing the eye
+   to it. Sits behind the pin (no z-index, pin has z-index:1) and ignores
+   pointer events so it can never steal the click. */
+#homepage-custom .hp-map-pin::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 12px;
+	height: 12px;
+	margin: -6px 0 0 -6px;
+	border-radius: 50%;
+	background: var(--color-primary);
+	pointer-events: none;
+	animation: hp-map-radar-ping 2.2s ease-out infinite;
+}
+
+@keyframes hp-map-radar-ping {
+	0% {
+		transform: scale(1);
+		opacity: 0.55;
+	}
+	100% {
+		transform: scale(2.6);
+		opacity: 0;
+	}
+}
+
+/* Staggered offsets (negative delays start each ring already mid-cycle) so
+   the pins ping out of sync with each other, like an actual radar sweep
+   across the map rather than the whole board blinking in unison. Values are
+   arbitrary fractions of the 2.2s loop, not tied to pin order/importance.
+
+   Cycles every 7 rather than enumerating one rule per pin: the pin count
+   comes from a data file and has already changed once (12 -> 18): with a
+   fixed list, any pin past the end silently falls back to delay 0 and a
+   clump of them pings in unison. Seven offsets across pins scattered over a
+   world map never reads as a repeating pattern. */
+#homepage-custom .hp-map-point:nth-child(7n + 1) .hp-map-pin::after { animation-delay: -0.1s; }
+#homepage-custom .hp-map-point:nth-child(7n + 2) .hp-map-pin::after { animation-delay: -0.9s; }
+#homepage-custom .hp-map-point:nth-child(7n + 3) .hp-map-pin::after { animation-delay: -1.7s; }
+#homepage-custom .hp-map-point:nth-child(7n + 4) .hp-map-pin::after { animation-delay: -0.5s; }
+#homepage-custom .hp-map-point:nth-child(7n + 5) .hp-map-pin::after { animation-delay: -1.3s; }
+#homepage-custom .hp-map-point:nth-child(7n + 6) .hp-map-pin::after { animation-delay: -0.3s; }
+#homepage-custom .hp-map-point:nth-child(7n + 7) .hp-map-pin::after { animation-delay: -1.5s; }
+
+/* transform-origin is already 50% 100% (the pin's tip), so scaling here
+   grows the drop upward from the same coordinate it points at rather than
+   from its own centre - the tip doesn't drift off the pin's actual spot. */
+#homepage-custom .hp-map-pin:hover::before,
+#homepage-custom .hp-map-pin:focus-visible::before,
+#homepage-custom .hp-map-point.is-selected .hp-map-pin::before {
+	transform: translate(-50%, -100%) scale(1.15);
+	filter: drop-shadow(0 2px 4px rgba(18, 35, 60, 0.45)) drop-shadow(0 0 5px rgba(24, 168, 250, 0.55));
+}
+
+#homepage-custom .hp-map-pin:focus-visible {
+	outline: 2px solid var(--color-foreground);
+	outline-offset: 2px;
+	border-radius: 50%;
+}
+
+/* Country name over the pin: on hover/focus, and kept on the selected pin.
+   The popup lists that used to open here moved into the country card below the
+   map; the pin is now just a shortcut into it (assets/js/alumni-map.js). The
+   label sits above the drop (which rises ~29px over the coordinate) and
+   flips below the pin in the map's upper half, set from the projected
+   latitude in template-parts/alumni-map.php. */
+#homepage-custom .hp-map-label {
+	position: absolute;
+	left: 50%;
+	bottom: calc(50% + 38px);
+	z-index: 3;
+	padding: 5px 11px;
+	border-radius: var(--radius-full);
+	background: var(--color-foreground);
+	color: var(--color-on-primary);
+	font-family: 'Inter', sans-serif;
+	font-size: 0.74em;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate(-50%, 4px);
+	transition: opacity var(--motion-base) ease, transform var(--motion-base) ease;
+}
+
+#homepage-custom .hp-map-point--below .hp-map-label {
+	bottom: auto;
+	top: calc(50% + 16px);
+	transform: translate(-50%, -4px);
+}
+
+#homepage-custom .hp-map-point:hover .hp-map-label,
+#homepage-custom .hp-map-point:focus-within .hp-map-label,
+#homepage-custom .hp-map-point.is-selected .hp-map-label {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* A hovered or selected pin sits above its neighbours (Europe is crowded). */
+#homepage-custom .hp-map-point:hover,
+#homepage-custom .hp-map-point:focus-within,
+#homepage-custom .hp-map-point.is-selected {
+	z-index: 3;
+}
+
+/* ---- Country picker + detail card (semesta.sch.id's alumni layout) ----
+   Chips on the left, a white card for the selected country on the right;
+   stacked on tablets and phones. Markup: template-parts/alumni-map.php. */
+#homepage-custom .hp-alumni-explore {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+	margin-top: 40px;
+}
+
+#homepage-custom .hp-alumni-index-label {
+	margin: 0 0 12px;
+	font-family: 'Inter', sans-serif;
+	font-size: 0.8em;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
+	color: var(--color-muted-foreground);
+}
+
+#homepage-custom .hp-alumni-chips {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+	gap: 8px;
+}
+
+/* A radio group: the input fills the chip invisibly, so a click anywhere on
+   it works and it stays a real, focusable control. */
+#homepage-custom .hp-alumni-chip {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background: var(--color-surface);
+	color: var(--color-foreground);
+	font-family: 'Inter', sans-serif;
+	font-size: 0.86em;
+	font-weight: 700;
+	line-height: 1.2;
+	cursor: pointer;
+	box-shadow: var(--elevation-1);
+	transition: background-color var(--motion-base) ease,
+		color var(--motion-base) ease,
+		transform var(--motion-base) ease,
+		box-shadow var(--motion-base) ease;
+}
+
+#homepage-custom .hp-alumni-chip input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+#homepage-custom .hp-alumni-chip:hover {
+	transform: translateY(-1px);
+	box-shadow: var(--elevation-2);
+}
+
+#homepage-custom .hp-alumni-chip:has(input:checked) {
+	border-color: transparent;
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+	box-shadow: var(--elevation-2);
+}
+
+#homepage-custom .hp-alumni-chip:has(input:focus-visible) {
+	outline: 2px solid var(--color-foreground);
+	outline-offset: 2px;
+}
+
+#homepage-custom .hp-alumni-chip-flag {
+	flex: 0 0 auto;
+	width: 24px;
+	height: 18px;
+	border-radius: 3px;
+	object-fit: cover;
+	box-shadow: 0 0 0 1px rgba(18, 35, 60, 0.12);
+}
+
+#homepage-custom .hp-alumni-chip-name {
+	flex: 1;
+	min-width: 0;
+}
+
+#homepage-custom .hp-alumni-chip-count {
+	flex: 0 0 auto;
+	min-width: 24px;
+	padding: 2px 7px;
+	border-radius: var(--radius-full);
+	background: var(--color-surface-muted);
+	font-size: 0.86em;
+	text-align: center;
+}
+
+#homepage-custom .hp-alumni-chip:has(input:checked) .hp-alumni-chip-count {
+	background: rgba(255, 255, 255, 0.28);
+}
+
+/* The detail card. position: sticky keeps it in view beside a long chip list
+   while the page scrolls; the university list inside scrolls on its own. */
+#homepage-custom .hp-alumni-panel {
+	position: sticky;
+	top: 100px;
+	/* Clears the fixed header when the stacked layout scrolls the card into
+	   view (assets/js/alumni-map.js). */
+	scroll-margin-top: 96px;
+}
+
+/* Never taller than the country list beside it: alumni-map.js writes that list's
+   height to --hp-alumni-index-h. A short card (one university) just hugs its
+   content; a long one stops at that height and its university list scrolls
+   inside it (the header stays put). The fallbacks cover no-JS, and 80vh keeps the
+   stacked phone layout from filling more than a screen. */
+#homepage-custom .hp-alumni-card {
+	display: flex;
+	flex-direction: column;
+	max-height: min(var(--hp-alumni-index-h, 560px), 80vh);
+	padding: 24px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	box-shadow: var(--elevation-3);
+}
+
+#homepage-custom .hp-alumni-card[hidden] {
+	display: none;
+}
+
+#homepage-custom .hp-alumni-card-head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 20px;
+	flex: 0 0 auto;
+}
+
+#homepage-custom .hp-alumni-card-flag {
+	flex: 0 0 auto;
+	width: 60px;
+	height: 45px;
+	border-radius: 6px;
+	object-fit: cover;
+	box-shadow: 0 0 0 1px rgba(18, 35, 60, 0.12), var(--elevation-1);
+}
+
+#homepage-custom .hp-alumni-card-title {
+	margin: 0;
+	font-family: 'Inter', sans-serif;
+	font-size: 1.9em;
+	font-weight: 800;
+	line-height: 1.1;
+	letter-spacing: -0.5px;
+	color: var(--color-foreground);
+}
+
+#homepage-custom .hp-alumni-card-count {
+	margin: 4px 0 0;
+	font-family: 'Inter', sans-serif;
+	font-size: 0.86em;
+	font-weight: 600;
+	color: var(--color-muted-foreground);
+}
+
+#homepage-custom .hp-alumni-card-count b {
+	color: var(--color-gradient-start);
+}
+
+/* Two columns of university tiles, like the reference. Fills whatever height the
+   card has left under its header and scrolls inside it, so Indonesia (87) and
+   Turkey (26) stay within the card instead of stretching it. */
+#homepage-custom .hp-alumni-unis {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	align-content: start;
+	flex: 1 1 auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0 4px 0 0;
+	list-style: none;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-primary) transparent;
+}
+
+#homepage-custom .hp-alumni-unis::-webkit-scrollbar {
+	width: 6px;
+}
+
+#homepage-custom .hp-alumni-unis::-webkit-scrollbar-thumb {
+	background: var(--color-primary);
+	border-radius: var(--radius-full);
+}
+
+#homepage-custom .hp-alumni-uni {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px 8px 8px;
+	border-radius: var(--radius-md);
+	background: var(--color-surface-page);
+}
+
+/* Every logo sits in the same fixed 48px tile, whatever its shape: the image is
+   scaled to fit inside it (object-fit: contain, so nothing is cropped or
+   stretched), and the tile never grows - a wide wordmark or a tall crest can't
+   change the row or push the university name around. Initials badges are the
+   same tile. */
+#homepage-custom .hp-alumni-uni-logo {
+	flex: 0 0 48px;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	padding: 4px;
+	box-sizing: border-box;
+	border-radius: var(--radius-sm);
+	background: var(--color-surface);
+	overflow: hidden;
+}
+
+#homepage-custom .hp-alumni-uni-logo img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* No logo file for this university: initials in a badge of the same size. */
+#homepage-custom .hp-alumni-uni-logo--initials {
+	padding: 0;
+	background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+	color: var(--color-gradient-start);
+	font-family: 'Inter', sans-serif;
+	font-size: 0.78em;
+	font-weight: 800;
+	letter-spacing: 0.3px;
+}
+
+#homepage-custom .hp-alumni-uni-name {
+	min-width: 0;
+	font-family: 'Inter', sans-serif;
+	font-size: 0.8em;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--color-foreground);
+}
+
+@media only screen and (max-width: 900px) {
+	#homepage-custom .hp-alumni-explore {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#homepage-custom .hp-alumni-panel {
+		position: static;
+	}
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-alumni-chips {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	#homepage-custom .hp-alumni-card {
+		padding: 18px;
+	}
+
+	#homepage-custom .hp-alumni-card-title {
+		font-size: 1.5em;
+	}
+
+	#homepage-custom .hp-alumni-unis {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-alumni-chip,
+	#homepage-custom .hp-map-label {
+		transition: none;
+	}
+
+	#homepage-custom .hp-alumni-chip:hover {
+		transform: none;
+	}
+}
+
+#homepage-custom .hp-map-cta {
+	margin: 24px 0 0;
+	text-align: center;
+}
+
+/* Continuously-running logo strip. Same clip + edge-fade + doubled-track
+   pattern as the achievements marquee above (see .hp-achieve-strip /
+   .hp-achieve-track) - full-bleed regardless of the shared .hp-container,
+   mask-faded at both edges so logos don't hard-cut at the section boundary. */
+#homepage-custom .hp-map-logos-wrap {
+	position: relative;
+	overflow: hidden;
+	margin: 44px calc(50% - 50vw) 0;
+	padding: 12px 0;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+	mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+/* No hover-pause and no per-logo hover effect by design - unlike the
+   achievement tiles, this strip is meant to just keep running. 100s was
+   slowed down from an initial 60s, which read as rushing past. */
+#homepage-custom .hp-map-logos-track {
+	display: flex;
+	align-items: center;
+	width: max-content;
+	gap: 56px;
+	animation: hp-map-logos-scroll 100s linear infinite;
+}
+
+@keyframes hp-map-logos-scroll {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+/* Fixed-height box with object-fit:contain rather than each logo at its
+   native size - the 50 source crops range from roughly square emblems to
+   wide wordmarks (aspect ratios from well under 1 to well over 4), so
+   without this the strip's row height would visibly jump logo to logo. */
+#homepage-custom .hp-map-logo {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 56px;
+}
+
+#homepage-custom .hp-map-logo img {
+	max-height: 100%;
+	max-width: 180px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	/* Source PNGs vary in surrounding transparent padding; a small uniform
+	   opacity/grayscale-free display keeps this a "logo wall" rather than
+	   drawing attention to which crops happen to sit tighter than others. */
+	opacity: 0.85;
+}
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-map-logos-track {
+		gap: 36px;
+	}
+
+	#homepage-custom .hp-map-logo {
+		height: 42px;
+	}
+
+	#homepage-custom .hp-map-logo img {
+		max-width: 130px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-map-logos-track {
+		animation: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#homepage-custom .hp-map-pin::before {
+		transition: none;
+	}
+
+	/* An infinite looping animation is exactly the class of motion this
+	   media query exists to suppress - stop it and drop the ring entirely
+	   rather than leave a static enlarged circle sitting behind the dot. */
+	#homepage-custom .hp-map-pin::after {
+		animation: none;
+		content: none;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Section-level responsive padding
+   --------------------------------------------------------------- */
+
+@media only screen and (max-width: 767px) {
+	#homepage-custom .hp-section {
+		padding: 56px 0;
+	}
+
+	#homepage-custom .hp-intro {
+		padding-bottom: 40px;
+	}
+
+	#homepage-custom .hp-programs-section {
+		padding-top: 56px;
+	}
+}

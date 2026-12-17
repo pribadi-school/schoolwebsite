@@ -1,0 +1,43 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_site_medias",
+  "info": {
+    "singularName": "site-media",
+    "pluralName": "site-medias",
+    "displayName": "Site Media"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "key": {
+      "type": "uid",
+      "required": true
+    },
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "legacyUrls": {
+      "type": "json",
+      "private": false
+    },
+    "file": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images",
+        "videos",
+        "files",
+        "audios"
+      ]
+    },
+    "alternativeText": {
+      "type": "string"
+    },
+    "baselineHash": {
+      "type": "string"
+    }
+  }
+}

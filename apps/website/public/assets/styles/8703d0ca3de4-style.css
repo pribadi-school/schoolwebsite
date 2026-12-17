@@ -1,0 +1,706 @@
+/*
+Theme Name: OceanWP Child
+Theme URI: https://oceanwp.org/
+Description: Child theme for OceanWP used by the Sekolah Pribadi Depok site. Holds custom styles and scripts so they survive parent theme updates.
+Author: Sekolah Pribadi Depok
+Template: oceanwp
+Version: 1.0.0
+Text Domain: oceanwp-child
+*/
+
+/* Site-wide custom styles go here.
+   Feature-specific styles live in assets/css/ and are enqueued from functions.php. */
+
+/* ---------------------------------------------------------------
+   Footer: undo "Hide On Mobile" on the link columns.
+
+   The footer (Elementor Theme Builder, post 69, shared by every page - see
+   CLAUDE.md) has its content row set up as 4 columns: logo, then three link
+   groups (About, Community, Programs). Three of those four carry Elementor's
+   own .elementor-hidden-mobile class - a per-column "Hide On Mobile" toggle
+   set inside the Elementor editor itself, nothing to do with this theme's
+   files - so mobile visitors got only the logo and nothing else.
+
+   Overridden here rather than by editing _elementor_data directly, for the
+   same reason the header gaps are (see language-switch.js / mobile-nav.js):
+   Elementor rewrites its stored document wholesale on every Update, which
+   has caused this project real data loss before. This is a pure CSS
+   override of Elementor's own responsive-visibility output, so there is
+   nothing in the database to touch. Matches Elementor's own hidden-mobile
+   breakpoint (max-width: 767px) and needs !important to beat its
+   !important. Elementor's own column-stacking rule (not ours) is what makes
+   each of these fill 100% width once visible, same as the logo column
+   already did. */
+@media only screen and (max-width: 767px) {
+	footer.elementor-location-footer .elementor-hidden-mobile {
+		display: flex !important;
+	}
+
+	/* The three link columns are narrow at this width (they share the row
+	   with the logo column, unchanged from Elementor's own layout) - two
+	   follow-on problems from that, both from Elementor's own base styles:
+	   overflow-wrap: break-word mid-word-breaks "Community" into "Communit"
+	   / "y" once it doesn't fit, and the heading's default size is sized for
+	   a full-width column, not a ~110px one. Smaller text plus keep-all
+	   wrapping (break at the space in "Digital Classroom", never mid-word)
+	   fixes both without changing the 3-column layout itself. */
+	footer.elementor-location-footer .elementor-heading-title {
+		/* !important: Elementor generates a per-widget rule keyed to that
+		   widget's own element id (e.g. .elementor-element-72c9531b
+		   .elementor-heading-title), which outweighs a plain class selector
+		   here regardless of source order. */
+		font-size: 15px !important;
+		overflow-wrap: normal;
+		word-break: keep-all;
+		text-align: center !important;
+	}
+
+	/* Logo column ran the full site logo (198px) at the same size as
+	   desktop, oversized next to the now-visible link columns beside it. */
+	footer.elementor-location-footer .elementor-widget-theme-site-logo img {
+		max-width: 140px;
+		height: auto;
+	}
+
+	/* The "Our Partners" logos sit in two Elementor inner sections, each
+	   split into two 50% inner columns - a 2-up grid on mobile. Forced to
+	   one logo per row instead (matches "About"/"Community" below, which
+	   are stacked rather than side by side for the same reason): a phone
+	   screen is narrow enough that two logos sharing a row read as cramped
+	   next to a single column of everything else in this footer. */
+	footer.elementor-location-footer .elementor-inner-column {
+		width: 100% !important;
+	}
+
+	/* About and Community are set up as a 50/50 row in Elementor even at
+	   its own "Mobile" breakpoint (a per-column width Elementor stores per
+	   element id, e.g. ".elementor-element-1be83b07 { width: 50% }" inside
+	   its own max-width:767px block) - every other column here is already
+	   full width. width:100% matches the rest of the footer and leaves
+	   nothing side by side on a phone screen; !important is needed to beat
+	   that per-id rule, which carries no !important of its own but wins on
+	   selector specificity otherwise. margin-bottom is unrelated: side by
+	   side on desktop, these five columns stack here with nothing between
+	   them, so each heading would otherwise butt against the list above
+	   it. */
+	footer.elementor-location-footer > .elementor-section > .elementor-container > .elementor-column {
+		width: 100% !important;
+		margin-bottom: 34px;
+	}
+
+	/* The About column alone carries a 10px top margin set in Elementor,
+	   which dropped its heading below "Community" beside it once the two
+	   shared a row. !important for the per-widget-id reason noted above. */
+	footer.elementor-location-footer > .elementor-section > .elementor-container > .elementor-column > .elementor-widget-wrap {
+		margin-top: 0 !important;
+	}
+
+	/* Logo rows are flush against each other without a gap. The fixed row
+	   height gives the stack an even rhythm regardless of how tall each
+	   logo ends up - without it the taller marks (Cambridge, Google) open
+	   much bigger gaps than the thin wordmarks below them. */
+	footer.elementor-location-footer .elementor-widget-image {
+		margin-bottom: 14px;
+	}
+	footer.elementor-location-footer .elementor-widget-image .elementor-widget-container {
+		height: 40px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	/* Each logo has the full ~335px column to itself (one per row, see the
+	   .elementor-inner-column rule above), which is wide enough that the
+	   large wordmarks - British Council + IELTS, TEDx - ran edge to edge.
+	   The max-width cap holds those in; width is deliberately left unset so
+	   the smaller marks (Google, SAT, STEAM) keep their own natural size
+	   under the cap instead of being stretched up to it. Forcing width:100%
+	   was tried and rejected for the same reason a uniform box was: these
+	   PNGs are cropped differently, so a shared box made SAT and Google
+	   tower over Cambridge.
+
+	   scale() then shrinks the whole set to about a quarter of the column
+	   width. It has to be a transform rather than a smaller max-width,
+	   because lowering the cap far enough to matter clamps every logo to
+	   the cap and flattens exactly the size hierarchy the unset width
+	   preserves. zoom was tried instead - it collapses the layout box,
+	   which transform doesn't - but it scales the containing block too, so
+	   every logo gained room and hit the cap, with the same flattening. The
+	   leftover layout box transform leaves behind is absorbed by the fixed
+	   row height above. */
+	footer.elementor-location-footer .elementor-widget-image img {
+		max-width: 190px;
+		height: auto;
+		transform: scale(0.45);
+	}
+
+	/* Everything above is left-aligned by default (each column's heading,
+	   link list, and logo row all start flush with the column's left edge),
+	   which reads ragged once every column drops to full width and stacks
+	   on top of the next. Centering each piece - headings above via
+	   text-align, and these three - gives every column the same visual
+	   center line instead of a mix of left- and center-aligned blocks. */
+	footer.elementor-location-footer > .elementor-section > .elementor-container > .elementor-column > .elementor-widget-wrap {
+		align-items: center;
+	}
+	footer.elementor-location-footer .elementor-icon-list-items,
+	footer.elementor-location-footer .elementor-icon-list-item {
+		text-align: center !important;
+		justify-content: center !important;
+	}
+	/* .elementor-list-item-link-full_width (set on the About/Community/
+	   Programs lists so the whole row is clickable) makes each link's own
+	   <a> a flex box left-justified inside its <li> - centering the <li>
+	   above isn't enough, the <a> needs its own override. */
+	footer.elementor-location-footer .elementor-icon-list-item > a {
+		justify-content: center !important;
+	}
+
+	/* Contact Us: each entry (Email / Call / Visit) is an Elementor icon-box
+	   set to "icon above content" for mobile in the Elementor editor itself
+	   (.elementor-mobile-position-block-start) - stacked vertically inside a
+	   column that's otherwise all centered text, that read as odd. Forcing
+	   the row layout back on puts the icon beside its title, as on desktop.
+
+	   Centering the icon and text together as one group is not the same as
+	   centering the text: the icon's width pushes the text off-center by
+	   half of it. So the icon is taken out of the flex layout entirely -
+	   width:0, with its own contents overflowing leftwards out of that zero
+	   width (justify-content:flex-end in a zero-width box places the mark
+	   to the left of it). The text block is then the only thing the
+	   wrapper centers, so it lands exactly on the column's center line
+	   while the icon still sits immediately to its left. Elementor's own
+	   widget CSS sets flex-grow:1 and width:100% on the content, which
+	   would otherwise stretch it across the row and defeat the centering,
+	   and the wrapper's 12px gap has to go too - a gap counts as layout
+	   width and would shift the text by half of it, which is the same
+	   problem in miniature. That leaves the icon's own margin to do the
+	   spacing. */
+	footer.elementor-location-footer .elementor-icon-box-wrapper {
+		flex-direction: row !important;
+		align-items: center !important;
+		justify-content: center !important;
+		gap: 0 !important;
+	}
+	/* Making that box a flex container is also what needs the rules on the
+	   mark itself. Elementor sizes it purely from font-size plus an em
+	   padding (0.6em each side), so font-size is the only dial here and the
+	   box stays square on its own - 11px gives 11 + 13.2 = ~24px across.
+	   Square matters because it is rounded with border-radius:50%, which
+	   only draws a circle while the box is square, and both flex defaults
+	   break that: as a flex child it was stretched to the line's full
+	   height (33x45, drawn as an oval), hence align-items:center to leave
+	   its height alone, while flex:0 0 auto stops the mirror-image problem
+	   of it shrinking inside its zero-width container and ovalling the
+	   other way. */
+	footer.elementor-location-footer .elementor-icon-box-icon {
+		width: 0 !important;
+		margin: 0 !important;
+		display: flex !important;
+		align-items: center !important;
+		justify-content: flex-end !important;
+	}
+	footer.elementor-location-footer .elementor-icon-box-icon > .elementor-icon {
+		flex: 0 0 auto !important;
+		font-size: 11px !important;
+		margin-right: 14px !important;
+	}
+	footer.elementor-location-footer .elementor-icon-box-content {
+		flex: 0 1 auto !important;
+		width: auto !important;
+		text-align: center !important;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Page canvas.
+
+   body is the only thing painting a background on interior pages -
+   #outer-wrap, #wrap and #main are all transparent - so this one rule
+   tints every Elementor-authored page. A full page of pure #fff is
+   tiring to read against for any length of time; this steps a few
+   percent down to a soft cool grey while leaving cards, panels and
+   other raised white surfaces to lift off it.
+
+   Raw hex rather than a token: the design system's custom properties
+   are scoped to #homepage-custom so they can't leak into Elementor
+   pages, so they aren't in scope here. This value is the same
+   --color-surface-page that assets/css/homepage.css defines, and the
+   two are meant to stay in step - change both, or the homepage and
+   the rest of the site drift apart.
+   --------------------------------------------------------------- */
+body {
+	background-color: #f2f5f9;
+}
+
+/* Swap the site's font (set site-wide via the Elementor kit as Montserrat)
+   for Inter. !important because the kit prints these same custom properties
+   unprefixed on .elementor-kit-8 with no !important of its own - this beats
+   it regardless of stylesheet load order. */
+:root {
+	--e-global-typography-primary-font-family: 'Inter', sans-serif !important;
+	--e-global-typography-secondary-font-family: 'Inter', sans-serif !important;
+	--e-global-typography-text-font-family: 'Inter', sans-serif !important;
+	--e-global-typography-accent-font-family: 'Inter', sans-serif !important;
+}
+
+/* The header's nav-menu widget hardcodes "Montserrat" directly (not via
+   the kit variables above) on this specific Elementor instance, so it
+   needs its own override. */
+#site-header .elementor-nav-menu .elementor-item,
+#site-header .elementor-nav-menu--dropdown .elementor-item,
+#site-header .elementor-nav-menu--dropdown .elementor-sub-item {
+	font-family: 'Inter', sans-serif !important;
+	letter-spacing: 0.2px !important;
+}
+
+/* Kit hardcodes generous 33px/16px item padding on this nav-menu instance -
+   tighten the gap between items and the bar's overall height. */
+#site-header .elementor-nav-menu--main .elementor-item {
+	padding-left: 22px !important;
+	padding-right: 22px !important;
+	padding-top: 8px !important;
+	padding-bottom: 8px !important;
+}
+
+/* Six top-level items (with Programs) don't fit on one row between the logo
+   and the language switch on narrower desktops - "Careers" wrapped onto a
+   second line. Tighter side padding below 1280px keeps them on one row. */
+@media only screen and (min-width: 1025px) and (max-width: 1279px) {
+	#site-header .elementor-nav-menu--main .elementor-item {
+		padding-left: 7px !important;
+		padding-right: 7px !important;
+	}
+
+	#site-header .hp-lang-switch {
+		margin-right: 8px;
+	}
+
+	#site-header .elementor-widget-image img {
+		margin-left: 24px;
+	}
+}
+
+/* Center the menu items within their column instead of hugging its left
+   edge next to the logo. The <ul> itself shrinks to its content width, so
+   centering it needs auto margins on the <ul>, not just justify-content
+   (which only affects how its own items sit inside its own, already-tight,
+   width). */
+#site-header .elementor-nav-menu--layout-horizontal .elementor-nav-menu {
+	justify-content: center;
+	margin-inline-start: auto;
+	margin-inline-end: auto;
+}
+
+/* ---------------------------------------------------------------
+   Header size, site-wide.
+   The empty top bar and the kit's generous section/logo sizing used to
+   only get tightened on the front page (bundled with the transparent-
+   header treatment in assets/css/transparent-header.css), so every other
+   page rendered a visibly taller header. Top bar has no content on any
+   page, so it's safe to hide everywhere; the compact padding/logo size
+   is now the one header size used everywhere, and transparent-header.css
+   only adds the front-page-only floating/color behaviour on top of it.
+   --------------------------------------------------------------- */
+
+#top-bar-wrap {
+	display: none;
+}
+
+#site-header .elementor-section {
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
+
+#site-header .elementor-element-populated {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+#site-header .elementor-widget-image img {
+	max-height: 44px;
+	width: auto;
+	/* Position, not just size: this was previously bundled into the
+	   front-page-only transparent-header.css alongside the colour-swap
+	   logic, so every other page rendered the logo 72px further left and
+	   6px lower than the homepage. Same bug class as the top-bar/padding
+	   fix above - anything about how the header looks belongs here so
+	   every page matches; transparent-header.css should only ever add
+	   front-page-only floating/colour behaviour on top of it. */
+	margin-left: 72px;
+	margin-top: -6px;
+}
+
+@media only screen and (max-width: 767px) {
+	#site-header .elementor-widget-image img {
+		max-height: 42px;
+		/* The 72px/-6px nudge above positions the logo against the desktop
+		   nav row. The mobile header is a different Elementor section with
+		   its own two-column layout, where that nudge just shoves the logo
+		   off its own column and toward the middle of a 390px screen. */
+		margin-left: 0;
+		margin-top: 0;
+	}
+}
+
+/* ---------------------------------------------------------------
+   ID/EN language switch, inserted next to the Admission button by
+   assets/js/language-switch.js (DOM insertion only - Elementor's own
+   header data is never edited; see the docblock above
+   oceanwp_child_current_lang() in functions.php for the full picture).
+   --------------------------------------------------------------- */
+
+/* .btn-admission is this column's own existing class (not one this
+   project added) - a reliable, already-unique hook to lay the inserted
+   switch and the button out side by side without touching Elementor's
+   column/section structure itself. */
+#site-header .elementor-column.btn-admission .elementor-widget-wrap {
+	display: flex;
+	/* Elementor's own default for a populated widget-wrap is
+	   flex-direction: column (it's built to stack multiple widgets in one
+	   column vertically) - display:flex alone inherits that, which is
+	   exactly what put the switch above the button instead of beside it. */
+	flex-direction: row;
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+#site-header .hp-lang-switch {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	/* A little air between the switch and the Admission button. This was 63px
+	   to centre the switch in the gap after Indonesian's short last nav item
+	   (Karier), but the button's column is a fixed width: with the longer
+	   English menu (and its Programs item) that margin pushed the switch left
+	   over the last nav item (Careers). Kept small so the switch stays inside
+	   its own column in both languages. */
+	margin-right: 16px;
+	border: 1.5px solid rgba(24, 168, 250, 0.35);
+	border-radius: 999px;
+	padding: 2px;
+	gap: 2px;
+}
+
+#site-header .hp-lang-btn {
+	display: inline-block;
+	border: 0;
+	background: transparent;
+	color: #5a6472;
+	font-family: 'Inter', sans-serif;
+	font-weight: 700;
+	font-size: 11px;
+	letter-spacing: 0.4px;
+	line-height: 1;
+	padding: 6px 10px;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: background-color 200ms ease, color 200ms ease;
+}
+
+#site-header .hp-lang-btn:hover {
+	color: #18a8fa;
+}
+
+#site-header .hp-lang-btn.is-active {
+	background: #18a8fa;
+	color: #fff;
+}
+
+#site-header .hp-lang-btn.is-active:hover {
+	color: #fff;
+}
+
+#site-header .hp-lang-btn:focus-visible {
+	outline: 2px solid #18a8fa;
+	outline-offset: 2px;
+}
+
+/* This column is already hidden below tablet width (elementor-hidden-tablet
+   on its parent section, same as the rest of the desktop nav row) - the
+   mobile header is a separate Elementor section with its own structure and
+   no equivalent slot, so the switch simply isn't shown there yet rather than
+   being wedged in somewhere that fights the mobile layout. */
+@media only screen and (max-width: 767px) {
+	#site-header .hp-lang-switch {
+		display: none;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Mobile header navigation, inserted into the mobile header section's
+   empty menu column by assets/js/mobile-nav.js - see that file for why
+   the menu is built there instead of in the Elementor header template.
+
+   No media query wraps any of this: the whole section it lives in is
+   elementor-hidden-desktop, so the markup only exists below tablet
+   width in the first place.
+
+   Colours are the raw hex already established for header chrome in this
+   file and in transparent-header.css (#18a8fa brand blue, #1f2124
+   dropdown text, #5a6472 muted) rather than the design-system tokens -
+   those are scoped to #homepage-custom and aren't defined site-wide.
+   --------------------------------------------------------------- */
+
+/* Positioning context for the panel, added from JS so nothing here has to
+   guess at Elementor's generated section classes. */
+#site-header .hp-mnav-host {
+	position: relative;
+}
+
+/* The menu column's widget-wrap is an Elementor flex container with
+   flex-wrap:wrap, and Elementor's own base CSS sets align-content:
+   flex-start on it - with only one flex line (the toggle button is the
+   only widget in the column), that pins the line to the top of the
+   column instead of letting it fill the column's height, so align-items
+   or align-self centering on the button itself has nothing to center
+   within and is silently ineffective. align-content is the property
+   that actually controls it. Without this the 44px button sat flush
+   with the column's top edge while the logo beside it (taller, with its
+   own vertical centering working correctly) sat lower - the two didn't
+   share a baseline. .header-menu is this column's own class, set in the
+   Elementor editor rather than a generated element id, so it survives
+   template re-saves. */
+#site-header .header-menu .elementor-widget-wrap {
+	align-content: center;
+}
+
+#site-header .hp-mnav-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* Pushes the burger to the far edge of its column, opposite the logo. */
+	margin-left: auto;
+	/* Without this the button's own edge (not just its 24px bars) sat flush
+	   against the viewport, a 0px gutter on the right against the logo's
+	   10px gutter on the left - the two ends of the header read as
+	   unbalanced. Matches that 10px so both sides carry the same gutter. */
+	margin-right: 10px;
+	/* A few px past dead-center with the logo, by request - purely a taste
+	   call, not fixing a bug the way align-content above is. */
+	margin-top: 6px;
+	/* 44px: the WCAG 2.2 AA target-size minimum, met by the button box
+	   rather than by the 24px bars drawn inside it. */
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #1f2124;
+	cursor: pointer;
+}
+
+/* Three bars from one element: the middle bar is the element itself and the
+   outer two are its pseudo-elements, so the close state is just a matter of
+   rotating two of them and hiding the third. */
+#site-header .hp-mnav-bars {
+	position: relative;
+}
+
+#site-header .hp-mnav-bars,
+#site-header .hp-mnav-bars::before,
+#site-header .hp-mnav-bars::after {
+	display: block;
+	width: 24px;
+	height: 2px;
+	border-radius: 2px;
+	background: currentColor;
+	transition: transform 200ms ease, background-color 200ms ease;
+}
+
+#site-header .hp-mnav-bars::before,
+#site-header .hp-mnav-bars::after {
+	content: '';
+	position: absolute;
+	left: 0;
+}
+
+#site-header .hp-mnav-bars::before {
+	top: -7px;
+}
+
+#site-header .hp-mnav-bars::after {
+	top: 7px;
+}
+
+#site-header .hp-mnav-toggle.is-open .hp-mnav-bars {
+	background: transparent;
+}
+
+#site-header .hp-mnav-toggle.is-open .hp-mnav-bars::before {
+	transform: translateY(7px) rotate(45deg);
+}
+
+#site-header .hp-mnav-toggle.is-open .hp-mnav-bars::after {
+	transform: translateY(-7px) rotate(-45deg);
+}
+
+#site-header .hp-mnav-toggle:focus-visible {
+	outline: 2px solid #18a8fa;
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+#site-header .hp-mnav-panel {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	/* Above the hero video and its overlay, which the front-page header
+	   floats over. */
+	z-index: 999;
+	/* 72px is this header's own height; the panel scrolls internally rather
+	   than running off the bottom of a short screen. */
+	max-height: calc(100vh - 72px);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 8px 0 12px;
+	background: #fff;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+/* The panel is a flex/block context of its own, so the [hidden] attribute
+   needs backing up the same way Elementor's own hidden utilities do. */
+#site-header .hp-mnav-panel[hidden] {
+	display: none;
+}
+
+#site-header .hp-mnav-list,
+#site-header .hp-mnav-sublist {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+#site-header .hp-mnav-link,
+#site-header .hp-mnav-group {
+	display: block;
+	font-family: 'Inter', sans-serif;
+	line-height: 1.3;
+	text-decoration: none;
+}
+
+#site-header .hp-mnav-link {
+	padding: 13px 24px;
+	color: #1f2124;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+#site-header .hp-mnav-link:hover,
+#site-header .hp-mnav-link:focus {
+	background: rgba(0, 0, 0, 0.05);
+	color: #1f2124;
+}
+
+/* Parent items that only ever opened a submenu on desktop hover: rendered as
+   a section label rather than a dead "#" link, so every tappable row in the
+   panel actually goes somewhere. */
+#site-header .hp-mnav-group {
+	padding: 14px 24px 4px;
+	color: #5a6472;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.6px;
+	text-transform: uppercase;
+}
+
+#site-header .hp-mnav-link--sub {
+	padding-left: 40px;
+	color: #5a6472;
+	font-weight: 400;
+}
+
+/* Admission button copied into the mobile panel by mobile-nav.js (the
+   desktop one's column is hidden below tablet width). */
+#site-header .hp-mnav-cta {
+	margin-top: 8px;
+	padding: 16px 24px 4px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#site-header .hp-mnav-link.hp-mnav-admission {
+	padding: 12px 24px;
+	border-radius: 999px;
+	background: #18a8fa;
+	color: #fff;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	text-align: center;
+}
+
+#site-header .hp-mnav-link.hp-mnav-admission:hover,
+#site-header .hp-mnav-link.hp-mnav-admission:focus {
+	background: #0d8fdb;
+	color: #fff;
+}
+
+#site-header .hp-mnav-cta + .hp-mnav-lang {
+	margin-top: 0;
+	border-top: 0;
+}
+
+/* Second instance of the ID/EN switch, built by mobile-nav.js reusing
+   language-switch.js's own switcher. That file's desktop copy is hidden
+   below 767px (its column has no mobile equivalent) - the extra
+   .hp-mnav-lang ancestor here outweighs that rule's specificity, so this
+   instance stays visible without touching the desktop one's media query. */
+#site-header .hp-mnav-lang {
+	margin-top: 8px;
+	padding: 16px 24px 4px;
+	border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+#site-header .hp-mnav-lang .hp-lang-switch {
+	display: inline-flex;
+	margin-right: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#site-header .hp-mnav-bars,
+	#site-header .hp-mnav-bars::before,
+	#site-header .hp-mnav-bars::after {
+		transition: none;
+	}
+}
+
+/* ---------------------------------------------------------------
+   Floating WhatsApp chat button (printed by functions.php on every
+   page). Green is WhatsApp's own brand colour, token
+   --color-whatsapp in MASTER.md.
+   --------------------------------------------------------------- */
+.owpc-wa-float {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 998;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: #25d366;
+	color: #ffffff;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+	transition: transform 0.2s ease;
+}
+
+.owpc-wa-float:hover,
+.owpc-wa-float:focus-visible {
+	color: #ffffff;
+	transform: scale(1.08);
+}
+
+.owpc-wa-float:focus-visible {
+	outline: 2px solid #18a8fa;
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.owpc-wa-float {
+		transition: none;
+	}
+}

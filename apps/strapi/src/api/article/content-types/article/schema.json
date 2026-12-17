@@ -1,0 +1,51 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_articles",
+  "info": {
+    "singularName": "article",
+    "pluralName": "articles",
+    "displayName": "Article"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "excerpt": {
+      "type": "text"
+    },
+    "bodyHtml": {
+      "type": "richtext",
+      "required": true
+    },
+    "originalDate": {
+      "type": "datetime",
+      "required": true
+    },
+    "categories": {
+      "type": "json"
+    },
+    "featureImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images",
+        "videos",
+        "files",
+        "audios"
+      ]
+    },
+    "featureAlt": {
+      "type": "string"
+    }
+  }
+}

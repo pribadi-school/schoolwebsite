@@ -1,0 +1,31 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_admission_faqs",
+  "info": {
+    "singularName": "admission-faq",
+    "pluralName": "admission-faqs",
+    "displayName": "Admission FAQ"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "attributes": {
+    "key": {
+      "type": "uid",
+      "targetField": "question",
+      "required": true
+    },
+    "question": {
+      "type": "string",
+      "required": true
+    },
+    "answerHtml": {
+      "type": "richtext",
+      "required": true
+    },
+    "position": {
+      "type": "integer",
+      "default": 0
+    }
+  }
+}
