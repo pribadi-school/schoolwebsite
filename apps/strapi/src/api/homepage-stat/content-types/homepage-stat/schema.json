@@ -1,0 +1,15 @@
+{
+  "kind": "singleType",
+  "collectionName": "school_homepage_stats",
+  "info": {
+    "singularName": "homepage-stat",
+    "pluralName": "homepage-stats",
+    "displayName": "Homepage Achievement Numbers"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "international": { "type": "integer", "required": true, "min": 0 },
+    "national": { "type": "integer", "required": true, "min": 0 },
+    "regional": { "type": "integer", "required": true, "min": 0 }
+  }
+}

@@ -1,0 +1,67 @@
+/* Sign-in pages. Strapi renders the form; login.js adds the school panel. */
+.school-login-panel { display: none; }
+#strapi:not(:has(.school-workspace)):has(form :is(input[name='email'], input[type='password'])) {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%231b4792%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2824%2030%29%20rotate%28-8%29%22%3E%3Crect%20width%3D%2246%22%20height%3D%2260%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M11%2018h24M11%2031h24M11%2044h15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28170%2024%29%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2223%22/%3E%3Cpath%20d%3D%22M24%2011v14l10%206%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28112%20118%29%20rotate%2810%29%22%3E%3Cpath%20d%3D%22M14%2030l-6%206a10%2010%200%200%200%2014%2014l10-10a10%2010%200%200%200%200-14M30%2030l6-6a10%2010%200%200%200-14-14L12%2020a10%2010%200%200%200%200%2014%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28232%20138%29%20rotate%286%29%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M11%2021l7%207%2012-15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2828%20196%29%20rotate%28-42%29%22%3E%3Cpath%20d%3D%22M0%208h66l16%209-16%209H0zM66%208v18M14%208v18%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28184%20222%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227%22/%3E%3Cpath%20d%3D%22M1%2028h54M28%201c-20%2018-20%2036%200%2054M28%201c20%2018%2020%2036%200%2054%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%28122%2034%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3Cpath%20transform%3D%22translate%28126%20252%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3C/g%3E%3C/svg%3E") #f5f7fb;
+}
+html[data-school-theme='dark'] #strapi:not(:has(.school-workspace)):has(form :is(input[name='email'], input[type='password'])) {
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238fb0e0%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2824%2030%29%20rotate%28-8%29%22%3E%3Crect%20width%3D%2246%22%20height%3D%2260%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M11%2018h24M11%2031h24M11%2044h15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28170%2024%29%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2223%22/%3E%3Cpath%20d%3D%22M24%2011v14l10%206%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28112%20118%29%20rotate%2810%29%22%3E%3Cpath%20d%3D%22M14%2030l-6%206a10%2010%200%200%200%2014%2014l10-10a10%2010%200%200%200%200-14M30%2030l6-6a10%2010%200%200%200-14-14L12%2020a10%2010%200%200%200%200%2014%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28232%20138%29%20rotate%286%29%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M11%2021l7%207%2012-15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2828%20196%29%20rotate%28-42%29%22%3E%3Cpath%20d%3D%22M0%208h66l16%209-16%209H0zM66%208v18M14%208v18%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28184%20222%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227%22/%3E%3Cpath%20d%3D%22M1%2028h54M28%201c-20%2018-20%2036%200%2054M28%201c20%2018%2020%2036%200%2054%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%28122%2034%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3Cpath%20transform%3D%22translate%28126%20252%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3C/g%3E%3C/svg%3E") #111827;
+}
+#strapi:not(:has(.school-workspace)) div:has(> form :is(input[type='password'], input[name='email'])):has(h1) {
+  border: 2px solid #0f2a5c;
+  border-radius: 20px;
+  box-shadow: 8px 9px 0 #0f2a5c;
+}
+html[data-school-theme='dark'] #strapi:not(:has(.school-workspace)) div:has(> form :is(input[type='password'], input[name='email'])):has(h1) {
+  border-color: #4d6fa3;
+  box-shadow: 8px 9px 0 #060b16;
+}
+#strapi:not(:has(.school-workspace)) div:has(> form :is(input[type='password'], input[name='email'])) h1 {
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+#strapi:not(:has(.school-workspace)) form :is(input[name='email'], input[type='password']) { font-size: 15px; }
+#strapi:not(:has(.school-workspace)) form button[type='submit'] {
+  min-height: 48px;
+  justify-content: center;
+  background: #1b4792;
+  border: 2px solid #0f2a5c;
+  border-radius: 13px;
+  box-shadow: 4px 5px 0 #0f2a5c;
+  color: #fff;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+#strapi:not(:has(.school-workspace)) form button[type='submit'] span { color: #fff; font-size: 15px; }
+#strapi:not(:has(.school-workspace)) form button[type='submit']:hover { background: #15397a; }
+#strapi:not(:has(.school-workspace)) form button[type='submit']:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 #0f2a5c; }
+
+@media (min-width: 960px) {
+  #strapi:not(:has(.school-workspace)):has(form :is(input[name='email'], input[type='password'])) { padding-left: 52%; }
+  #strapi:not(:has(.school-workspace)) div:has(> form :is(input[type='password'], input[name='email'])):has(h1) img { display: none; }
+  body:not(:has(.school-workspace)):has(#strapi form :is(input[name='email'], input[type='password'])) .school-login-panel {
+    display: flex;
+  }
+  .school-login-panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 52%;
+    box-sizing: border-box;
+    flex-direction: column;
+    padding: clamp(32px, 4vw, 64px);
+    overflow: hidden;
+    color: #fff;
+    background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22300%22%20height%3D%22300%22%20viewBox%3D%220%200%20300%20300%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2824%2030%29%20rotate%28-8%29%22%3E%3Crect%20width%3D%2246%22%20height%3D%2260%22%20rx%3D%225%22/%3E%3Cpath%20d%3D%22M11%2018h24M11%2031h24M11%2044h15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28170%2024%29%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2223%22/%3E%3Cpath%20d%3D%22M24%2011v14l10%206%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28112%20118%29%20rotate%2810%29%22%3E%3Cpath%20d%3D%22M14%2030l-6%206a10%2010%200%200%200%2014%2014l10-10a10%2010%200%200%200%200-14M30%2030l6-6a10%2010%200%200%200-14-14L12%2020a10%2010%200%200%200%200%2014%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28232%20138%29%20rotate%286%29%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%227%22/%3E%3Cpath%20d%3D%22M11%2021l7%207%2012-15%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2828%20196%29%20rotate%28-42%29%22%3E%3Cpath%20d%3D%22M0%208h66l16%209-16%209H0zM66%208v18M14%208v18%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28184%20222%29%22%3E%3Ccircle%20cx%3D%2228%22%20cy%3D%2228%22%20r%3D%2227%22/%3E%3Cpath%20d%3D%22M1%2028h54M28%201c-20%2018-20%2036%200%2054M28%201c20%2018%2020%2036%200%2054%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%28122%2034%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3Cpath%20transform%3D%22translate%28126%20252%29%22%20d%3D%22M12%200l3%208h9l-7%205%203%209-8-5-8%205%203-9-7-5h9z%22/%3E%3C/g%3E%3C/svg%3E") #1b4792;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  .school-login-panel::before, .school-login-panel::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none; }
+  .school-login-panel::before { width: 300px; height: 300px; right: -70px; bottom: -130px; background: #ffffff1f; }
+  .school-login-panel::after { width: 190px; height: 190px; right: -90px; bottom: -115px; border: 10px solid #ffffff2e; }
+  .school-login-logo { width: 140px; height: auto; align-self: flex-start; }
+  .school-login-copy { margin-block: auto; position: relative; }
+  .school-login-title { margin: 0 0 14px; font-size: clamp(34px, 3.7vw, 58px); line-height: 1.04; font-weight: 800; letter-spacing: -.03em; text-shadow: 5px 5px 0 #0f2a5c; }
+  .school-login-tagline { margin: 0; font-size: clamp(17px, 1.5vw, 23px); font-weight: 700; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #strapi:not(:has(.school-workspace)) form button[type='submit'] { transition: none; }
+}

@@ -5,6 +5,8 @@ const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const { createCms } = require('./cms');
+const { createRedirects } = require('./redirects');
+const { createAchievements } = require('./achievements');
 const { articlePage, renderPage, searchPage, statusPage } = require('./render');
 const { routes, redirects, legacyMedia, oldIds } = require('./content/routes.json');
 
@@ -20,6 +22,7 @@ const cacheSeconds = Number(process.env.CMS_CACHE_SECONDS ?? 15);
 if (!Number.isFinite(cacheSeconds) || cacheSeconds < 0) throw new Error('CMS_CACHE_SECONDS must be zero or a positive number.');
 const cms = createCms({ url: process.env.STRAPI_URL, token: process.env.STRAPI_API_TOKEN, ttl: cacheSeconds * 1000 });
 const cmsOrigin = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL).origin : undefined;
+const readAchievements = createAchievements({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const app = express();
 const staticRoot = path.join(__dirname, 'public');
 const own = (object, key) => Object.hasOwn(object, key) ? object[key] : undefined;
@@ -63,6 +66,8 @@ app.get('/healthz', async (_req, res) => {
     res.status(503).json({ status: 'unavailable', content: cms.source });
   }
 });
+
+app.use(createRedirects({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 }));
 
 if (cmsOrigin) app.use('/assets/media', async (req, res, next) => {
   try {
@@ -154,7 +159,8 @@ app.use(async (req, res) => {
   } else if (entry) {
     html = articlePage({ entry, route, canonical, data, cms, locale });
   } else if (route && !route.article && !articleMatch) {
-    html = renderPage({ route, pathname, locale, data, cms, canonical, page });
+    const achievements = pathname === '/' ? await readAchievements() : null;
+    html = renderPage({ route, pathname, locale, data: { ...data, achievements }, cms, canonical, page });
   }
   if (!html) sendHtml(res, statusPage(404, 'Page not found'), 404);
   else sendHtml(res, html);

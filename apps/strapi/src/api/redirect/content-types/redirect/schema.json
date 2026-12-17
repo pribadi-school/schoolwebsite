@@ -1,0 +1,17 @@
+{
+  "kind": "collectionType",
+  "collectionName": "redirects",
+  "info": {
+    "singularName": "redirect",
+    "pluralName": "redirects",
+    "displayName": "Redirection",
+    "description": "Addresses on the school website that send visitors somewhere else"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "source": { "type": "string", "required": true, "unique": true },
+    "target": { "type": "text", "required": true },
+    "code": { "type": "integer", "required": true, "default": 302 },
+    "enabled": { "type": "boolean", "default": true }
+  }
+}

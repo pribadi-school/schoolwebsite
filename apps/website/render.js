@@ -212,6 +212,35 @@ function highlights($, data, cms, locale) {
   stage.attr('data-hp-hotnews-count', String(data.highlights.length));
 }
 
+function achievements($, tiles, locale) {
+  // No data means the dashboard is unreachable or not set up yet: keep the archived tiles.
+  if (!tiles?.length) return;
+  const track = $('.hp-achieve-track').first();
+  const sample = track.children('.hp-achieve-tile').first().clone();
+  if (!sample.length) return;
+  track.empty();
+  tiles.forEach((entry, index) => {
+    const tile = sample.clone();
+    const title = locale === 'id' ? entry.titleId : entry.titleEn;
+    const href = linkUrl(entry.linkUrl);
+    if (href) tile.attr('href', href);
+    else tile.removeAttr('href target');
+    tile.attr('style', `animation-delay: ${index * 80}ms;`);
+    setImage(tile.find('img'), entry.image, `${entry.name} - ${title}`);
+    tile.find('.hp-achieve-tile-title').text(title);
+    tile.find('.hp-achieve-tile-name').text(entry.name);
+    track.append(tile);
+  });
+}
+
+function achievementNumbers($, numbers) {
+  const fields = $('.hp-achieve-stats').first().find('.hp-achieve-stat-number');
+  if (!numbers || fields.length !== 4) return;
+  const parts = [numbers.international, numbers.national, numbers.regional];
+  if (!parts.every((value) => Number.isSafeInteger(value) && value >= 0)) return;
+  [parts[0] + parts[1] + parts[2], ...parts].forEach((value, index) => fields.eq(index).attr('data-count-to', String(value)));
+}
+
 function pager($, root, page, count, search = '') {
   const nav = $('<nav class="site-pagination" aria-label="Pagination">');
   const url = (p) => search ? `/?s=${encodeURIComponent(search)}&page=${p}` : (p === 1 ? root : `${root}page/${p}/`);
@@ -282,7 +311,11 @@ function renderPage({ route, pathname, locale, data, cms, canonical, page }) {
   const $ = template(locale === 'id' && route.idTemplate ? route.idTemplate : route.template);
   localizeHeader($, locale);
   metadata($, route.title, canonical);
-  if (pathname === '/') highlights($, data, cms, locale);
+  if (pathname === '/') {
+    highlights($, data, cms, locale);
+    achievements($, data.achievements?.tiles, locale);
+    achievementNumbers($, data.achievements?.numbers);
+  }
   if (pathname === '/daftar/') admission($, data);
   if ((pathname === '/articles/' || route.archive) && !listing($, data, cms, pathname, page)) return null;
   applyMediaAlt($, data);

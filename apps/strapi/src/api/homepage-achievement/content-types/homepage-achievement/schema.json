@@ -1,0 +1,18 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_homepage_achievements",
+  "info": {
+    "singularName": "homepage-achievement",
+    "pluralName": "homepage-achievements",
+    "displayName": "Homepage Achievement"
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "position": { "type": "integer", "default": 0 },
+    "name": { "type": "string", "required": true },
+    "titleEn": { "type": "string", "required": true },
+    "titleId": { "type": "string", "required": true },
+    "image": { "type": "text", "required": true },
+    "linkUrl": { "type": "text" }
+  }
+}

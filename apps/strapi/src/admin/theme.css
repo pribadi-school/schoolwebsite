@@ -6,63 +6,72 @@
   font-display: swap;
 }
 
-:root {
-  --pribadi-blue: #478bdd;
-  --pribadi-navy: #152c50;
-  --pribadi-ink: #17294a;
+#strapi { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+#strapi:has(.school-workspace) nav:has([data-main-nav-line]) { display: none; }
+
+.school-workspace[data-school-theme='dark'] {
+  --school-surface: #132035;
+  --school-white: #1c2b40;
+  --school-ink: #edf5ff;
+  --school-muted: #bdcde2;
+  --school-line: #314660;
+  --school-action: #9bc9ff;
+  --school-shadow: 0 12px 32px #0003;
 }
 
-#strapi {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+/* Stable layout attributes supplied by the Strapi admin and its native plugins. */
+.school-native-page [data-strapi-header] {
+  background: linear-gradient(112deg, #e3eefa 0%, var(--school-surface) 82%);
+  border-bottom: 1px solid var(--school-line);
+  padding-top: clamp(20px, 3vw, 42px);
+  padding-bottom: clamp(18px, 2.5vw, 32px);
 }
 
-#strapi nav:has([data-main-nav-line]) {
-  color: #f2f6ff;
-  background: var(--pribadi-navy);
-  border-color: #2b4265;
+.school-native-page [data-strapi-header] h1,
+.school-native-page [data-strapi-header-sticky] h1 {
+  font-weight: 800;
+  letter-spacing: -.039em;
 }
 
-#strapi nav:has([data-main-nav-line]) [data-main-nav-line] {
-  border-color: #3e5270;
+.school-native-page [data-strapi-header-sticky] {
+  background: var(--school-white);
+  box-shadow: var(--school-shadow);
+  border-bottom: 1px solid var(--school-line);
 }
 
-#strapi nav:has([data-main-nav-line]) [data-main-nav-line][role='separator'] {
-  background: #3e5270;
+.school-native-page [data-strapi-main-content] { background: var(--school-surface); }
+.school-native-page :is(table[role='grid'], table[role='table'], table) thead th {
+  background: #e5effb;
+  color: #29476e;
 }
 
-#strapi nav:has([data-main-nav-line]) :is(a, button) > svg {
-  color: #d8e5fa;
+.school-native-page nav a[aria-current='page'] { font-weight: 800; }
+.school-native-page nav a:focus-visible, .school-native-page [data-strapi-main-content] a:focus-visible {
+  outline: 2px solid #478bdd;
+  outline-offset: 2px;
 }
 
-#strapi nav:has([data-main-nav-line]) :is(a, button) > svg path {
-  fill: currentColor;
+.school-workspace[data-school-theme='dark'] .school-native-page [data-strapi-header] {
+  background: linear-gradient(110deg, #1e3250 0%, var(--school-surface) 80%);
+}
+.school-workspace[data-school-theme='dark'] .school-native-page table thead th {
+  background: #263c5c;
+  color: #deecff;
 }
 
-#strapi nav:has([data-main-nav-line]) :is(a, button):hover {
-  background-color: #274366;
+@media (max-width: 660px) {
+  .school-native-page [data-strapi-header-sticky] { top: 56px; }
 }
 
-#strapi nav:has([data-main-nav-line]) a.active {
-  background-color: #e5f0ff;
-}
-
-#strapi nav:has([data-main-nav-line]) a.active > svg {
-  color: #245fa5;
-}
-
-#strapi:has(.school-dashboard) nav:has([data-main-nav-line]) {
-  display: none;
-}
-
-#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) {
-  min-height: 100dvh;
-  background: radial-gradient(ellipse at 20% 10%, #dbeafe 0, transparent 48%), #f2f6fc;
-}
-
-#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) :is(main, main > div) {
-  color: var(--pribadi-ink);
-}
-
-#strapi:has(input[type='password']):not(:has(nav [data-main-nav-line], .school-dashboard)) :is(main > div, div:has(> h1) + form) {
-  border-radius: 24px;
+#strapi .school-workspace[data-school-theme='dark'] {
+  --school-surface: #111827;
+  --school-white: #1b2437;
+  --school-heading: #f2f5fc;
+  --school-ink: #e8edf8;
+  --school-muted: #aebbd4;
+  --school-line: #313d57;
+  --school-field: #131c2e;
+  --school-danger: #ff8d90;
+  --school-sidebar: #14336b;
+  --school-current: #9dbcf2;
 }
