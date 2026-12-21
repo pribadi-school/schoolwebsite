@@ -35,6 +35,9 @@ if (mount) app.use((req, _res, next) => {
   }
   next();
 });
+// Google Analytics turns on only where GA_MEASUREMENT_ID is set (the live server), so local testing isn't counted.
+const gaId = /^G-[A-Z0-9]{6,14}$/.test(process.env.GA_MEASUREMENT_ID || '') ? process.env.GA_MEASUREMENT_ID : '';
+const analytics = gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');</script>` : '';
 const pixelId = /^\d+$/.test(process.env.FB_PIXEL_ID || '') ? process.env.FB_PIXEL_ID : '';
 const pixel = pixelId ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');</script>` : '';
 const staticRoot = path.join(__dirname, 'public');
@@ -53,14 +56,14 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", (_req, res) => `'nonce-${res.locals.nonce}'`, 'https://assets.calendly.com', ...(pixelId ? ['https://connect.facebook.net'] : [])],
+      scriptSrc: ["'self'", (_req, res) => `'nonce-${res.locals.nonce}'`, 'https://assets.calendly.com', ...(pixelId ? ['https://connect.facebook.net'] : []), ...(gaId ? ['https://www.googletagmanager.com'] : [])],
       scriptSrcAttr: ["'none'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://assets.calendly.com'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:', ...(cmsOrigin ? [cmsOrigin] : [])],
       mediaSrc: ["'self'", 'https:', ...(cmsOrigin ? [cmsOrigin] : [])],
       fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
       frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://calendly.com', 'https://drive.google.com', 'https://www.google.com'],
-      connectSrc: ["'self'", 'https://www.gstatic.com', 'https://calendly.com', ...(pixelId ? ['https://www.facebook.com', 'https://connect.facebook.net'] : []), ...(cmsOrigin ? [cmsOrigin] : [])],
+      connectSrc: ["'self'", 'https://www.gstatic.com', 'https://calendly.com', ...(pixelId ? ['https://www.facebook.com', 'https://connect.facebook.net'] : []), ...(gaId ? ['https://www.googletagmanager.com', 'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://*.analytics.google.com'] : []), ...(cmsOrigin ? [cmsOrigin] : [])],
       workerSrc: ["'self'", 'blob:'],
       upgradeInsecureRequests: siteOrigin.protocol === 'https:' ? [] : null,
     },
@@ -75,7 +78,10 @@ function sendHtml(res, html, status = 200) {
   html = html.replace('</head>', () => `${polishLink}</head>`);
   res.set('Cache-Control', 'no-store');
   res.vary('Cookie');
-  if (pixel && status === 200 && !res.req.query['swms-preview']) html = html.replace('</head>', () => `${pixel}</head>`);
+  if (status === 200 && !res.req.query['swms-preview']) {
+    const tags = `${analytics}${pixel}`;
+    if (tags) html = html.replace('</head>', () => `${tags}</head>`);
+  }
   res.status(status).type('html').send(html.replace(/<script(?=[\s>])/gi, `<script nonce="${res.locals.nonce}"`));
 }
 
