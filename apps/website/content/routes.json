@@ -12,10 +12,6 @@
       "summary": "PRIBADI SCHOOL DEPOK We Don't Just Teach, We Inspire Welcome to Pribadi School Depok , a private school with international standards in the heart of Depok, Indonesia. We are dedicated to shaping young people of noble character, intelligence, a global outlook and strong culture. Explore Our Vision A generation of good character, achievement and competitiveness, with a global outlook rooted in Indonesian culture. Our Mission Improve students' personal character in a balanced way, both religious and social. Raise academic achievement at school, regional, national and international levels. Prepare students for further study with a high-quality learning system and the latest technology. Equip students with a range of skills matched to their interests and talents. Nurture students' love for others, for their nation and for Indonesia. What We Be",
       "idTemplate": "about-us.id.html"
     },
-    "/articles/": {
-      "title": "Articles – PRIBADI SCHOOL DEPOK",
-      "template": "articles.html"
-    },
     "/careers/": {
       "title": "Careers – PRIBADI SCHOOL DEPOK",
       "template": "careers.html",
@@ -721,9 +717,10 @@
     "/2022/10/04/class-dojo-sd-pribadi/": "/post/class-dojo-sd-pribadi/",
     "/2022/09/14/osis-pribadi-depok/": "/post/osis-pribadi-depok/",
     "/registration-form/": "/daftar/",
-    "/blog/": "/articles/",
+    "/blog/": "/",
     "/home/": "/",
-    "/about/": "/about-us/"
+    "/about/": "/about-us/",
+    "/articles/": "/"
   },
   "legacyMedia": {
     "/wp-content/uploads/elementor/css/post-8.css": "/assets/styles/741de32cc10a-post-8.css",

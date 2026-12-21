@@ -234,6 +234,33 @@ function achievements($, tiles, locale) {
   });
 }
 
+// The photo row loops by sliding past one full group of photos and jumping back, so it needs two identical
+// groups side by side, and one group must be wider than the screen or a gap shows before it jumps back.
+// A short list is repeated until a group holds enough photos to fill a very wide screen.
+const loopTiles = 14;
+function loopAchievements($) {
+  const track = $('.hp-achieve-track').first();
+  const tiles = track.children('.hp-achieve-tile');
+  const unique = new Set(tiles.toArray().map((tile) => $(tile).find('img').attr('src')));
+  if (tiles.length < 2 || unique.size !== tiles.length) return; // already has its second copy
+  const group = [];
+  const repeats = Math.max(1, Math.ceil(loopTiles / tiles.length));
+  for (let round = 0; round < repeats; round += 1) tiles.each((_, tile) => group.push(tile));
+  track.empty();
+  for (let copy = 0; copy < 2; copy += 1) {
+    group.forEach((tile) => {
+      const clone = $(tile).clone();
+      if (copy) clone.attr({ 'aria-hidden': 'true', tabindex: '-1' });
+      track.append(clone);
+    });
+  }
+  // The strip's speed is one group per pass. Lengthen the pass in step so the photos keep their original pace.
+  if (repeats > 1) {
+    const scope = ':is(#homepage-custom, #story-page) .hp-achieve-strip';
+    $('head').append(`<style>${scope}{--hp-achieve-duration:${42 * repeats}s}@media only screen and (max-width:767px){${scope}{--hp-achieve-duration:${24 * repeats}s}}</style>`);
+  }
+}
+
 function achievementNumbers($, numbers) {
   const fields = $('.hp-achieve-stats').first().find('.hp-achieve-stat-number');
   if (!numbers || fields.length !== 4) return;
@@ -318,6 +345,7 @@ function renderPage({ route, pathname, locale, data, cms, canonical, page, edits
   if (pathname === '/') {
     highlights($, data, cms, locale);
     achievements($, data.achievements?.tiles, locale);
+    loopAchievements($);
     achievementNumbers($, data.achievements?.numbers);
   }
   if (pathname === '/daftar/') admission($, data);

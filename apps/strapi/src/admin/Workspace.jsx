@@ -48,17 +48,17 @@ function Sidebar({ user, logout, collapsed, toggleCollapsed, hide, mobileOpen, o
         <span className="school-side-text"><strong>{fullName}</strong><small>{roles}</small></span>
       </NavLink>
       <nav aria-label="Dashboard" className="school-navigation">
-        <NavLink className={activeClass} to="/" end aria-label="Redirections" title="Redirections" onClick={onNavigate}>
-          <LinkIcon aria-hidden="true" /><span className="school-side-text">Redirections</span>
+        <NavLink className={activeClass} to="/" end aria-label="Contents" title="Contents" onClick={onNavigate}>
+          <Layout aria-hidden="true" /><span className="school-side-text">Contents</span>
         </NavLink>
         <NavLink className={activeClass} to="/pages" aria-label="Pages" title="Pages" onClick={onNavigate}>
           <File aria-hidden="true" /><span className="school-side-text">Pages</span>
         </NavLink>
-        <NavLink className={activeClass} to="/contents" aria-label="Contents" title="Contents" onClick={onNavigate}>
-          <Layout aria-hidden="true" /><span className="school-side-text">Contents</span>
-        </NavLink>
         <NavLink className={activeClass} to="/analytics" aria-label="Analytics" title="Analytics" onClick={onNavigate}>
           <ChartPie aria-hidden="true" /><span className="school-side-text">Analytics</span>
+        </NavLink>
+        <NavLink className={activeClass} to="/redirections" aria-label="Redirections" title="Redirections" onClick={onNavigate}>
+          <LinkIcon aria-hidden="true" /><span className="school-side-text">Redirections</span>
         </NavLink>
       </nav>
       <nav className="school-sidebar-bottom" aria-label="Staff tools">
@@ -116,7 +116,7 @@ export default function Workspace() {
       </div>
       {hidden && <button type="button" className="school-show" aria-controls="school-sidebar" aria-label="Show sidebar" title="Show sidebar" onClick={() => toggleHidden(false)}><List aria-hidden="true" /></button>}
       <Sidebar user={user} logout={logout} hide={() => toggleHidden(true)} collapsed={collapsed} toggleCollapsed={() => setCollapsed((previous) => !previous)} mobileOpen={mobileOpen} onNavigate={closeMenu} />
-      <div className={['/', '/pages', '/contents', '/analytics'].includes(pathname) ? 'school-workspace-content' : 'school-workspace-content school-native-page'}>
+      <div className={['/', '/pages', '/contents', '/analytics', '/redirections'].includes(pathname) ? 'school-workspace-content' : 'school-workspace-content school-native-page'}>
         <Outlet />
       </div>
     </div>

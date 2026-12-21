@@ -121,7 +121,7 @@ function createPageEdits({ url, ttl = 15_000 }) {
       const next = new Map();
       for (const { path, locale, edits } of (await response.json()).data) {
         for (const edit of Object.values(edits?.i || {})) {
-          if (typeof edit?.to === 'string' && edit.to.startsWith('/uploads/')) edit.to = new URL(edit.to, endpoint.origin).href;
+          if (typeof edit?.to === 'string' && edit.to.startsWith('/uploads/')) edit.to = new URL(`..${edit.to}`, endpoint).href;
         }
         next.set(`${locale}:${path}`, edits);
       }

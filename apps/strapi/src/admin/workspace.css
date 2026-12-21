@@ -180,3 +180,10 @@
   .school-show svg { width: 20px; height: 20px; }
   .school-show svg path { fill: currentColor; }
 }
+
+/* Desktop: the sidebar is a fixed frame and only the content column scrolls, so the sidebar never moves. */
+@media (min-width: 661px) {
+  .school-workspace { height: 100dvh; overflow: hidden; }
+  .school-sidebar { position: relative; height: 100dvh; }
+  .school-workspace-content { height: 100dvh; overflow-y: auto; overflow-x: hidden; }
+}

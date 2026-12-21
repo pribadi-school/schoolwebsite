@@ -12,7 +12,8 @@ function createRedirects({ url, ttl = 15_000 }) {
 
   async function refresh() {
     try {
-      const response = await fetch(endpoint, { signal: AbortSignal.timeout(3000), redirect: 'error' });
+      const headers = process.env.WEBSITE_SYNC_KEY ? { 'X-Website-Key': process.env.WEBSITE_SYNC_KEY } : {};
+      const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(3000), redirect: 'error' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const { data } = await response.json();
       rules = new Map(data.map((rule) => [key(decode(rule.source)), rule]));

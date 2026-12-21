@@ -46,8 +46,10 @@ async function verify() {
   assert.ok(admission(`a[href="${seed.admission.registrationUrl}"]`).length);
   assert.equal(admission('[data-calendly]').attr('href'), seed.admission.scheduleUrl);
   assert.equal(admission('#btn-whatsapp').attr('href'), seed.admission.whatsAppUrl);
-  await get('/articles/page/2/');
-  assert.equal((await get('/articles/2/', 301)).headers.get('location'), '/articles/page/2/');
+  // The article list page was retired: its old addresses go to the homepage.
+  for (const retired of ['/articles/', '/articles/2/', '/articles/page/2/', '/blog/']) {
+    assert.equal((await get(retired, 301)).headers.get('location'), '/');
+  }
   const search = load(await (await get('/?s=Changing%20Point')).text());
   assert.ok(search('a[href="/post/changing-point/"]').length);
   const article = rendered.get('/post/changing-point/');

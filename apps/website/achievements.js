@@ -28,7 +28,7 @@ function cached(url, path, ttl, transform) {
 function createAchievements({ url, ttl = 15_000 }) {
   const tiles = cached(url, 'homepage-achievement-tiles', ttl, (data, endpoint) => data.map((tile) => ({
     ...tile,
-    image: tile.image.startsWith('/uploads/') ? new URL(tile.image, endpoint.origin).href : tile.image,
+    image: tile.image.startsWith('/uploads/') ? new URL(`..${tile.image}`, endpoint).href : tile.image,
   })));
   const numbers = cached(url, 'homepage-achievement-numbers', ttl, (data) => data);
   return async () => {

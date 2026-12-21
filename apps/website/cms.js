@@ -97,8 +97,10 @@ function createCms({ url, token, ttl = 15_000 }) {
   function mediaUrl(file) {
     if (typeof file === 'string') return file.startsWith('/assets/') ? file : '';
     if (!file?.url) return '';
-    const resolved = new URL(file.url, origin);
-    if (resolved.origin !== origin.origin || !resolved.pathname.startsWith('/uploads/')) return '';
+    // Strapi may be mounted under a path, and returns upload paths with or without it.
+    const base = origin.pathname.replace(/\/+$/, '');
+    const resolved = new URL(file.url.startsWith('/uploads/') ? base + file.url : file.url, origin);
+    if (resolved.origin !== origin.origin || !resolved.pathname.startsWith(`${base}/uploads/`)) return '';
     return resolved.href;
   }
 

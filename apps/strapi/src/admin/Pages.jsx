@@ -20,8 +20,13 @@ const pages = [
   ['/prestasi/', 'Achievements', bilingual],
   ['/parents-club/', 'Parents Club', bilingual],
   ['/careers/', 'Careers', false],
-  ['/articles/', 'Articles', false],
 ];
+
+// Uploads are stored as /uploads/... and served from wherever the dashboard is mounted.
+function photoUrl(value) {
+  if (value.startsWith('/uploads/')) return (window.strapi?.backendURL || '').replace(/\/+$/, '') + value;
+  return /^\//.test(value) ? site + value : value;
+}
 
 function message(error, fallback) {
   if (error?.response?.status === 403) return 'Your role does not have permission to do this.';
@@ -60,7 +65,7 @@ function Editor({ path, title, hasIndonesian, locale, setLocale, onBack }) {
   useEffect(() => { load(); }, [load]);
 
   const show = useCallback((kind, n, value) => {
-    frame.current?.contentWindow?.postMessage({ type: 'swms-set', kind, n, value }, site);
+    frame.current?.contentWindow?.postMessage({ type: 'swms-set', kind, n, value: kind === 'i' ? photoUrl(value) : value }, site);
   }, []);
 
   useEffect(() => {
@@ -112,7 +117,8 @@ function Editor({ path, title, hasIndonesian, locale, setLocale, onBack }) {
       form.append('files', file);
       form.append('fileInfo', JSON.stringify({ name: file.name }));
       const { data } = await post('/upload', form);
-      change(item, new URL(data[0].url, window.location.origin).pathname);
+      const { pathname } = new URL(data[0].url, window.location.origin);
+      change(item, pathname.slice(Math.max(0, pathname.indexOf('/uploads/'))));
     } catch (reason) {
       setError(message(reason, 'The photo could not be uploaded. Please try again.'));
     }
@@ -186,7 +192,7 @@ function Editor({ path, title, hasIndonesian, locale, setLocale, onBack }) {
           </div>}
           {items.map((item) => (item.kind === 'i' ? <div className="pg-item" key={`i${item.n}`}>
             <span>Photo</span>
-            <img src={/^\/(?!uploads\/)/.test(item.value) ? site + item.value : item.value} alt="" />
+            <img src={photoUrl(item.value)} alt="" />
             <label className="rd-button rd-button--primary pg-upload">
               {busy ? 'Uploading…' : 'Choose new photo'}
               <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => { upload(item, event.target.files[0]); event.target.value = ''; }} />

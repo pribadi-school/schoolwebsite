@@ -33,6 +33,25 @@ const lightColors = {
 
 let adminRouter;
 
+// Browser tab: always show the school's name and red emblem, whatever Strapi sets.
+const tabTitle = 'School Website Admin';
+function brandTab() {
+  if (document.title !== tabTitle) document.title = tabTitle;
+  let icons = [...document.querySelectorAll('link[rel~="icon"]')];
+  if (!icons.length) {
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+    icons = [link];
+  }
+  for (const icon of icons) {
+    if (icon.getAttribute('href') !== crest) icon.setAttribute('href', crest);
+    if (icon.getAttribute('type') !== 'image/png') icon.setAttribute('type', 'image/png');
+  }
+}
+brandTab();
+new MutationObserver(brandTab).observe(document.head, { subtree: true, childList: true, characterData: true, attributes: true });
+
 // Strapi downloads each page's code on first visit. Fetch the settings pages ahead of time so switching is instant.
 let warmed = false;
 function preloadPages(routes) {
@@ -93,6 +112,9 @@ export default {
         return { Component };
       }),
       children: [{
+        path: 'redirections',
+        lazy: () => import('./Redirections.jsx').then(({ default: Component }) => ({ Component })),
+      }, {
         path: 'analytics',
         lazy: () => import('./Analytics.jsx').then(({ default: Component }) => ({ Component })),
       }, {
@@ -103,7 +125,7 @@ export default {
         lazy: () => import('./Contents.jsx').then(({ default: Component }) => ({ Component })),
       }, ...routes.map((route) => route.index ? {
         ...route,
-        lazy: () => import('./Redirections.jsx').then(({ default: Component }) => ({ Component })),
+        lazy: () => import('./Contents.jsx').then(({ default: Component }) => ({ Component })),
       } : route)],
     }]);
   },

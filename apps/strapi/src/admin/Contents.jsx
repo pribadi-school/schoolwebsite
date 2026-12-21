@@ -87,6 +87,7 @@ function Numbers() {
 
 function source(url) {
   if (!url) return '';
+  if (url.startsWith('/uploads/')) return (window.strapi?.backendURL || '').replace(/\/+$/, '') + url;
   return url.startsWith('/assets/') ? site + url : url;
 }
 

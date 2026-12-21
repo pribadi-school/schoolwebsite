@@ -26,6 +26,17 @@ const cmsOrigin = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL).origi
 const readAchievements = createAchievements({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const readPageEdits = createPageEdits({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const app = express();
+// On cPanel the app is registered under an internal path and Apache rewrites public addresses to it.
+const mount = process.env.APP_MOUNT_PATH;
+if (mount) app.use((req, _res, next) => {
+  if (req.url === mount || req.url.startsWith(`${mount}/`) || req.url.startsWith(`${mount}?`)) {
+    req.url = req.url.slice(mount.length).replace(/^(?!\/)/, '/');
+    req.originalUrl = req.url;
+  }
+  next();
+});
+const pixelId = /^\d+$/.test(process.env.FB_PIXEL_ID || '') ? process.env.FB_PIXEL_ID : '';
+const pixel = pixelId ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');</script>` : '';
 const staticRoot = path.join(__dirname, 'public');
 const own = (object, key) => Object.hasOwn(object, key) ? object[key] : undefined;
 
@@ -35,19 +46,21 @@ app.use((_req, res, next) => {
   next();
 });
 app.use(helmet({
+  // Only the site's address is shared with other sites. YouTube refuses to play embedded videos without it.
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   strictTransportSecurity: siteOrigin.protocol === 'https:' ? undefined : false,
   crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", (_req, res) => `'nonce-${res.locals.nonce}'`, 'https://assets.calendly.com'],
+      scriptSrc: ["'self'", (_req, res) => `'nonce-${res.locals.nonce}'`, 'https://assets.calendly.com', ...(pixelId ? ['https://connect.facebook.net'] : [])],
       scriptSrcAttr: ["'none'"],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://assets.calendly.com'],
       imgSrc: ["'self'", 'data:', 'blob:', 'https:', ...(cmsOrigin ? [cmsOrigin] : [])],
       mediaSrc: ["'self'", 'https:', ...(cmsOrigin ? [cmsOrigin] : [])],
       fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
       frameSrc: ['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://calendly.com', 'https://drive.google.com', 'https://www.google.com'],
-      connectSrc: ["'self'", 'https://www.gstatic.com', 'https://calendly.com', ...(cmsOrigin ? [cmsOrigin] : [])],
+      connectSrc: ["'self'", 'https://www.gstatic.com', 'https://calendly.com', ...(pixelId ? ['https://www.facebook.com', 'https://connect.facebook.net'] : []), ...(cmsOrigin ? [cmsOrigin] : [])],
       workerSrc: ["'self'", 'blob:'],
       upgradeInsecureRequests: siteOrigin.protocol === 'https:' ? [] : null,
     },
@@ -57,6 +70,7 @@ app.use(helmet({
 function sendHtml(res, html, status = 200) {
   res.set('Cache-Control', 'no-store');
   res.vary('Cookie');
+  if (pixel && status === 200 && !res.req.query['swms-preview']) html = html.replace('</head>', () => `${pixel}</head>`);
   res.status(status).type('html').send(html.replace(/<script(?=[\s>])/gi, `<script nonce="${res.locals.nonce}"`));
 }
 
@@ -130,9 +144,9 @@ app.use(async (req, res) => {
     sendHtml(res, statusPage(410, 'This address has retired'), 410);
     return;
   }
-  const oldMagazinePagination = /^\/articles\/([1-9]\d*)\/$/.exec(normalized);
-  if (oldMagazinePagination) {
-    res.redirect(301, oldMagazinePagination[1] === '1' ? '/articles/' : `/articles/page/${oldMagazinePagination[1]}/`);
+  // The article list page was retired. Old links to it, and to its numbered pages, go to the homepage.
+  if (/^\/articles\/(?:page\/)?(?:[1-9]\d*\/)?$/.test(normalized)) {
+    res.redirect(301, '/');
     return;
   }
   const pageMatch = /^(.*\/)page\/([1-9]\d*)\/$/.exec(normalized);
