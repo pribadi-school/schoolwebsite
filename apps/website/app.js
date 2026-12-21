@@ -67,7 +67,12 @@ app.use(helmet({
   },
 }));
 
+// The navigation polish stylesheet is added to every page, after the site's own styles.
+const polishVersion = (() => { try { return Math.floor(require('node:fs').statSync(path.join(__dirname, 'public/assets/styles/site-polish.css')).mtimeMs); } catch { return 0; } })();
+const polishLink = `<link rel="stylesheet" href="/assets/styles/site-polish.css?v=${polishVersion}">`;
+
 function sendHtml(res, html, status = 200) {
+  html = html.replace('</head>', () => `${polishLink}</head>`);
   res.set('Cache-Control', 'no-store');
   res.vary('Cookie');
   if (pixel && status === 200 && !res.req.query['swms-preview']) html = html.replace('</head>', () => `${pixel}</head>`);
@@ -172,7 +177,10 @@ app.use(async (req, res) => {
     const policy = String(res.getHeader('Content-Security-Policy') || '');
     res.set('Content-Security-Policy', policy.replace(/frame-ancestors [^;]*/, `frame-ancestors 'self' ${cmsOrigin}`));
   }
-  const locale = preview || (/(?:^|;\s*)hp_lang=id(?:;|$)/.test(req.headers.cookie || '') ? 'id' : 'en');
+  // ?hl=en|id renders a page in that language whatever the cookie says. The language switch fetches the other
+  // language this way, to swap the words on the page in place.
+  const forced = ['en', 'id'].includes(req.query.hl) ? req.query.hl : null;
+  const locale = preview || forced || (/(?:^|;\s*)hp_lang=id(?:;|$)/.test(req.headers.cookie || '') ? 'id' : 'en');
   const data = await cms.read();
   const canonical = new URL(normalized, siteOrigin).href;
   const entry = data.articlesBySlug.get(articleMatch?.[1]);

@@ -1,0 +1,116 @@
+/*
+ * Navigation polish and the small hero scroll cue. Loaded after every other stylesheet, so deleting this file (or the one
+ * <link> that app.js adds) puts the site back exactly as it was.
+ */
+:root {
+  --polish-ease: cubic-bezier(.2, .7, .2, 1);
+  --polish-brand: #1b4792;
+}
+
+/* ---------- Header: menu links ---------- */
+.elementor-nav-menu--main > ul > li > a.elementor-item { position: relative; transition: color .3s ease; }
+.elementor-nav-menu--main > ul > li > a.elementor-item::after {
+  content: '';
+  position: absolute;
+  inset: auto 20px 7px 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform .4s var(--polish-ease);
+  pointer-events: none;
+}
+.elementor-nav-menu--main > ul > li:hover > a.elementor-item::after,
+.elementor-nav-menu--main > ul > li.site-menu-open > a.elementor-item::after,
+.elementor-nav-menu--main > ul > li > a.elementor-item:focus-visible::after { transform: scaleX(1); }
+.elementor-nav-menu--main .sub-arrow i { display: inline-block; transition: transform .35s var(--polish-ease); }
+.elementor-nav-menu--main > ul > li.site-menu-open > a .sub-arrow i { transform: rotate(180deg); }
+
+/* ---------- Header: dropdown fades and glides in from the top, links follow one by one ---------- */
+.elementor-nav-menu--main .sub-menu.elementor-nav-menu--dropdown {
+  display: block !important; /* stays in the page so it can fade; hidden with visibility until opened */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-12px) scale(.985);
+  transform-origin: top center;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 48px -16px rgba(16, 32, 64, .28), 0 2px 8px rgba(16, 32, 64, .06);
+  transition: opacity .3s var(--polish-ease), transform .34s var(--polish-ease), visibility 0s linear .34s;
+}
+.elementor-nav-menu--main .site-menu-open > .sub-menu.elementor-nav-menu--dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 0s;
+}
+.elementor-nav-menu--main .sub-menu.elementor-nav-menu--dropdown > li {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity .25s ease, transform .3s var(--polish-ease);
+}
+.elementor-nav-menu--main .site-menu-open > .sub-menu.elementor-nav-menu--dropdown > li { opacity: 1; transform: none; }
+.elementor-nav-menu--main .site-menu-open > .sub-menu > li:nth-child(1) { transition-delay: .06s; }
+.elementor-nav-menu--main .site-menu-open > .sub-menu > li:nth-child(2) { transition-delay: .11s; }
+.elementor-nav-menu--main .site-menu-open > .sub-menu > li:nth-child(3) { transition-delay: .16s; }
+.elementor-nav-menu--main .site-menu-open > .sub-menu > li:nth-child(4) { transition-delay: .21s; }
+.elementor-nav-menu--main .site-menu-open > .sub-menu > li:nth-child(5) { transition-delay: .26s; }
+.elementor-nav-menu--main .sub-menu a.elementor-sub-item {
+  border-radius: 10px;
+  transition: background-color .25s ease, color .25s ease, padding-left .3s var(--polish-ease);
+}
+.elementor-nav-menu--main .sub-menu a.elementor-sub-item:hover,
+.elementor-nav-menu--main .sub-menu a.elementor-sub-item:focus-visible { background: #eef3fb; color: var(--polish-brand); padding-left: 26px; }
+
+/* ---------- Header: Admission button ---------- */
+header a.elementor-button { transition: transform .3s var(--polish-ease), box-shadow .3s ease, filter .3s ease; }
+header a.elementor-button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(27, 71, 146, .55); filter: brightness(1.04); }
+
+/* ---------- Home hero: small scroll cue (a mouse outline with a dot drifting down) ---------- */
+@keyframes polishCue { 0% { transform: translate(-50%, 0); opacity: 0; } 25% { opacity: 1; } 80%, 100% { transform: translate(-50%, 14px); opacity: 0; } }
+#homepage-custom .hp-hero { position: relative; }
+#homepage-custom .hp-hero::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(20px, 5vh, 44px);
+  width: 24px;
+  height: 40px;
+  margin-left: -12px;
+  box-sizing: border-box;
+  border: 2px solid rgba(255, 255, 255, .72);
+  border-radius: 14px;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+#homepage-custom .hp-hero::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(clamp(20px, 5vh, 44px) + 24px);
+  width: 4px;
+  height: 7px;
+  border-radius: 3px;
+  background: #fff;
+  animation: polishCue 2s ease-in-out infinite;
+  pointer-events: none;
+}
+/* It fades away with the headline once the visitor scrolls. */
+#homepage-custom .hp-hero:has(.hp-hero-content--hidden)::after { opacity: 0; }
+#homepage-custom .hp-hero:has(.hp-hero-content--hidden)::before { visibility: hidden; }
+@media (max-width: 767px) {
+  #homepage-custom .hp-hero::after, #homepage-custom .hp-hero::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elementor-nav-menu--main .sub-menu.elementor-nav-menu--dropdown,
+  .elementor-nav-menu--main .sub-menu.elementor-nav-menu--dropdown > li,
+  .elementor-nav-menu--main > ul > li > a.elementor-item::after { transition-duration: .01s; transition-delay: 0s; }
+  #homepage-custom .hp-hero::before { animation: none; opacity: 1; }
+}
