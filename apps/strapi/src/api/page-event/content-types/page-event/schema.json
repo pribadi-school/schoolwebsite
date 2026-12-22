@@ -1,0 +1,15 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_page_events",
+  "info": { "singularName": "page-event", "pluralName": "page-events", "displayName": "Page Event" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "day": { "type": "string", "required": true },
+    "seen": { "type": "biginteger", "required": true },
+    "kind": { "type": "string", "required": true },
+    "path": { "type": "string", "required": true },
+    "source": { "type": "string" },
+    "visitor": { "type": "string", "required": true }
+  }
+}

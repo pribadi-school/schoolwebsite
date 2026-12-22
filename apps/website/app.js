@@ -26,7 +26,7 @@ const cms = createCms({ url: process.env.STRAPI_URL, token: process.env.STRAPI_A
 const cmsOrigin = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL).origin : undefined;
 const readAchievements = createAchievements({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const readPageEdits = createPageEdits({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
-const visits = createVisits({ url: process.env.STRAPI_URL, key: process.env.WEBSITE_SYNC_KEY, siteHost: siteOrigin.hostname });
+const visits = createVisits({ url: process.env.STRAPI_URL, key: process.env.WEBSITE_SYNC_KEY, siteHost: siteOrigin.hostname, geoFile: process.env.GEOIP_FILE });
 const app = express();
 // On cPanel the app is registered under an internal path and Apache rewrites public addresses to it.
 const mount = process.env.APP_MOUNT_PATH;

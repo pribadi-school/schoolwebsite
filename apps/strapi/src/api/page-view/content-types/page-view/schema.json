@@ -10,6 +10,15 @@
     "path": { "type": "string", "required": true },
     "source": { "type": "string" },
     "device": { "type": "string" },
-    "visitor": { "type": "string", "required": true }
+    "visitor": { "type": "string", "required": true },
+    "viewId": { "type": "string" },
+    "lastSeen": { "type": "biginteger" },
+    "seconds": { "type": "integer" },
+    "city": { "type": "string" },
+    "country": { "type": "string" },
+    "browser": { "type": "string" },
+    "system": { "type": "string" },
+    "language": { "type": "string" },
+    "campaign": { "type": "string" }
   }
 }
