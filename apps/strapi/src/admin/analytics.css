@@ -41,3 +41,8 @@
 .an-ring b { font-size: 22px; font-weight: 750; }
 @media (max-width: 1200px) { .an-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .an-two { grid-template-columns: minmax(0, 1fr); gap: 26px; } }
 @media (max-width: 520px) { .an-stats { grid-template-columns: minmax(0, 1fr); } }
+
+.an-hint { margin: 0; font-size: 13px; color: var(--school-muted); }
+.an-stat em { font-style: normal; font-size: 12px; color: var(--school-muted); }
+.an-table td:first-child { position: relative; isolation: isolate; padding-inline-start: 8px; }
+.an-share { position: absolute; z-index: -1; left: 0; top: 6px; bottom: 6px; border-radius: 6px; background: #1b479217; }

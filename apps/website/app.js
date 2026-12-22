@@ -8,6 +8,7 @@ const { createCms } = require('./cms');
 const { createRedirects } = require('./redirects');
 const { createAchievements } = require('./achievements');
 const { createPageEdits } = require('./page-edits');
+const { createVisits } = require('./visits');
 const { articlePage, renderPage, searchPage, statusPage } = require('./render');
 const { routes, redirects, legacyMedia, oldIds } = require('./content/routes.json');
 
@@ -25,6 +26,7 @@ const cms = createCms({ url: process.env.STRAPI_URL, token: process.env.STRAPI_A
 const cmsOrigin = process.env.STRAPI_URL ? new URL(process.env.STRAPI_URL).origin : undefined;
 const readAchievements = createAchievements({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
 const readPageEdits = createPageEdits({ url: process.env.STRAPI_URL, ttl: cacheSeconds * 1000 });
+const visits = createVisits({ url: process.env.STRAPI_URL, key: process.env.WEBSITE_SYNC_KEY, siteHost: siteOrigin.hostname });
 const app = express();
 // On cPanel the app is registered under an internal path and Apache rewrites public addresses to it.
 const mount = process.env.APP_MOUNT_PATH;
@@ -79,11 +81,13 @@ function sendHtml(res, html, status = 200) {
   res.set('Cache-Control', 'no-store');
   res.vary('Cookie');
   if (status === 200 && !res.req.query['swms-preview']) {
-    const tags = `${analytics}${pixel}`;
+    const tags = `${visits.script}${analytics}${pixel}`;
     if (tags) html = html.replace('</head>', () => `${tags}</head>`);
   }
   res.status(status).type('html').send(html.replace(/<script(?=[\s>])/gi, `<script nonce="${res.locals.nonce}"`));
 }
+
+app.post('/_hit', visits.handler);
 
 app.get('/healthz', async (_req, res) => {
   try {

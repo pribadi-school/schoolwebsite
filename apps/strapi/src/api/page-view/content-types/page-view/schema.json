@@ -1,0 +1,15 @@
+{
+  "kind": "collectionType",
+  "collectionName": "school_page_views",
+  "info": { "singularName": "page-view", "pluralName": "page-views", "displayName": "Page View" },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "day": { "type": "string", "required": true },
+    "seen": { "type": "biginteger", "required": true },
+    "path": { "type": "string", "required": true },
+    "source": { "type": "string" },
+    "device": { "type": "string" },
+    "visitor": { "type": "string", "required": true }
+  }
+}
