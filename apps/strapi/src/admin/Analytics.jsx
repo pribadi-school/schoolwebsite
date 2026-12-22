@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useFetchClient } from '@strapi/strapi/admin';
 import './redirections.css';
 import './analytics.css';
+import './contents.css';
+import SearchSection from './SearchSection';
 
 const number = new Intl.NumberFormat('en-US');
 const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const ranges = [[7, 'Last 7 days'], [28, 'Last 28 days'], [90, 'Last 90 days']];
 const W = 1000;
 const H = 220;
+const tabs = [['visitors', 'Analytics'], ['search', 'Search Console']];
 const pageNames = {
   '/': 'Home', '/about-us/': 'About Us', '/daftar/': 'Admission', '/elementary/': 'Elementary',
   '/junior-high-school/': 'Junior High School', '/senior-high-school/': 'Senior High School',
@@ -79,6 +82,7 @@ function Stat({ label, value, now, before, hint }) {
 export default function Analytics() {
   const { get } = useFetchClient();
   const [days, setDays] = useState(28);
+  const [tab, setTab] = useState('visitors');
   const [report, setReport] = useState(null);
   const [error, setError] = useState('');
 
@@ -107,6 +111,10 @@ export default function Analytics() {
           {ranges.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </div>
+      <div className="ct-tabs" role="tablist" aria-label="Analytics sections">
+        {tabs.map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={id === tab} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+      {tab === 'search' ? <SearchSection days={days} /> : <>
       {error && <p className="an-sample" role="alert">{error} <button type="button" className="rd-button" onClick={load}>Try again</button></p>}
       {!report ? !error && <p className="an-hint">Loading…</p> : <>
         <p className="an-hint" role="note">{report.since ? `Counting since ${day.format(new Date(`${report.since}T00:00:00`))}. Each person is counted once per day.` : 'No visits recorded yet. They will appear here as people open the website.'}</p>
@@ -132,6 +140,7 @@ export default function Analytics() {
           <Ranking title="Where visitors come from" unit={['Source', 'Visitors']} rows={report.sources.map(([name, count]) => [name === 'Direct' ? 'Typed the address or a saved link' : name, count])} />
         </div>
         <Ranking title="Phone or computer" unit={['Device', 'Visitors']} rows={report.devices} />
+      </>}
       </>}
     </main>
   );

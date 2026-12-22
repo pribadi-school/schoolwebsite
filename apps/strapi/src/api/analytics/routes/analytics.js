@@ -5,5 +5,6 @@ module.exports = {
   routes: [
     { method: 'POST', path: '/analytics-hit', handler: 'analytics.hit', config: { auth: false } },
     { method: 'GET', path: '/analytics-report', handler: 'analytics.report', config: { auth: false } },
+    { method: 'GET', path: '/analytics-search', handler: 'analytics.search', config: { auth: false } },
   ],
 };

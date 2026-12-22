@@ -1,6 +1,7 @@
 'use strict';
 
 const { createHash, timingSafeEqual } = require('node:crypto');
+const searchReport = require('../../../utils/search-console');
 
 const TABLE = 'school_page_views';
 const DAYS = [7, 28, 90];
@@ -97,6 +98,20 @@ module.exports = {
     }
     ctx.set('Cache-Control', 'no-store');
     ctx.body = await build(days);
+    return undefined;
+  },
+
+  async search(ctx) {
+    if (!(await staff(ctx))) return ctx.unauthorized();
+    const days = DAYS.includes(Number(ctx.query.days)) ? Number(ctx.query.days) : 28;
+    ctx.set('Cache-Control', 'no-store');
+    try {
+      ctx.body = await searchReport(days);
+    } catch (error) {
+      strapi.log.error(`Search Console: ${error.message}`);
+      ctx.status = 502;
+      ctx.body = { error: 'Google search numbers are not available right now.' };
+    }
     return undefined;
   },
 };

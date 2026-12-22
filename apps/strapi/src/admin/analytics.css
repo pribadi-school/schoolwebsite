@@ -46,3 +46,6 @@
 .an-stat em { font-style: normal; font-size: 12px; color: var(--school-muted); }
 .an-table td:first-child { position: relative; isolation: isolate; padding-inline-start: 8px; }
 .an-share { position: absolute; z-index: -1; left: 0; top: 6px; bottom: 6px; border-radius: 6px; background: #1b479217; }
+
+.an-wide { overflow-x: auto; }
+.an-table.an-search :is(th, td):not(:first-child) { text-align: end; padding-inline-start: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
