@@ -2,6 +2,8 @@
 
 // Staff edits from the dashboard's Pages editor. An edit is addressed by the position of a text or photo
 // in the original template and remembers the original value, so it is skipped if the template changes.
+const { editorControls, editorCss, renderBlock } = require('./page-blocks');
+
 const skipTags = new Set(['script', 'style', 'noscript', 'svg', 'template', 'iframe']);
 // Regions filled in from other dashboard screens.
 const managed = [
@@ -52,8 +54,12 @@ function applyPageEdits($, edits, preview) {
   });
 }
 
-function previewScript(dashboard) {
-  return `<style>
+function previewScript(dashboard, locale) {
+  const controls = `<script>(() => {
+  const renderBlock = ${renderBlock.toString()};
+  (${editorControls.toString()})(${JSON.stringify(dashboard).replace(/</g, '\\u003c')}, ${JSON.stringify(locale)});
+})();</script>`;
+  return `<style>${editorCss}
 /* Show everything at once: the live site fades sections in on scroll. */
 .hp-reveal,.elementor-invisible{opacity:1 !important;visibility:visible !important;transform:none !important;animation:none !important}
 swms-t{cursor:text}
@@ -69,6 +75,7 @@ swms-t{cursor:text}
       if (!element.closest('main')) continue;
       const text = element.closest('swms-t');
       if (text) return text.closest(block) || text.parentElement;
+      if (element.closest('.swms-block')) return null;
       if (element.matches('img[data-swms-i]')) return element;
       const owner = element.closest(block);
       if (owner && owner.querySelector('swms-t')) return owner;
@@ -104,7 +111,7 @@ swms-t{cursor:text}
     if (kind === 'i') document.querySelectorAll('img[data-swms-i="' + Number(n) + '"]').forEach((image) => { image.removeAttribute('srcset'); image.src = value; });
   });
   parent.postMessage({ type: 'swms-ready' }, dashboard);
-})();</script>`;
+})();</script>${controls}`;
 }
 
 function createPageEdits({ url, ttl = 15_000 }) {
@@ -122,6 +129,9 @@ function createPageEdits({ url, ttl = 15_000 }) {
       for (const { path, locale, edits } of (await response.json()).data) {
         for (const edit of Object.values(edits?.i || {})) {
           if (typeof edit?.to === 'string' && edit.to.startsWith('/uploads/')) edit.to = new URL(`..${edit.to}`, endpoint).href;
+        }
+        for (const block of Object.values(edits?.s?.blocks || {})) {
+          block.images = (block.images || []).map((image) => (image.startsWith('/uploads/') ? new URL(`..${image}`, endpoint).href : image));
         }
         next.set(`${locale}:${path}`, edits);
       }

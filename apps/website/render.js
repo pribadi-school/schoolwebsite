@@ -7,6 +7,7 @@ const MarkdownIt = require('markdown-it');
 const sanitizeHtml = require('sanitize-html');
 const { baseline, seed } = require('./cms');
 const { applyPageEdits, previewScript } = require('./page-edits');
+const { applyLayout, tagSections } = require('./page-blocks');
 
 const markdown = new MarkdownIt({ html: true, linkify: true });
 const templates = new Map();
@@ -339,7 +340,9 @@ function renderPage({ route, pathname, locale, data, cms, canonical, page, edits
   const $ = template(locale === 'id' && route.idTemplate ? route.idTemplate : route.template);
   // Before anything else changes the template, because edits are addressed by position in it.
   applyPageEdits($, edits, !!preview);
-  if (preview) $('body').append(previewScript(preview));
+  const arrange = !!preview || !!edits?.s;
+  if (arrange) tagSections($);
+  if (preview) $('body').append(previewScript(preview, locale));
   localizeHeader($, locale);
   metadata($, route.title, canonical);
   if (pathname === '/') {
@@ -350,6 +353,7 @@ function renderPage({ route, pathname, locale, data, cms, canonical, page, edits
   }
   if (pathname === '/daftar/') admission($, data);
   if ((pathname === '/articles/' || route.archive) && !listing($, data, cms, pathname, page)) return null;
+  if (arrange) applyLayout($, edits?.s, locale, !!preview);
   applyMediaAlt($, data);
   return $.html();
 }
