@@ -68,7 +68,9 @@
 
 /* ---------- Header: Admission button ---------- */
 header a.elementor-button { transition: transform .3s var(--polish-ease), box-shadow .3s ease, filter .3s ease; }
-header a.elementor-button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(27, 71, 146, .55); filter: brightness(1.04); }
+header a.elementor-button:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px rgba(24, 168, 250, .65); filter: brightness(1.04); }
+/* The same blue as the active language in the ID / EN switch. */
+#site-header .btn-admission a.elementor-button { background-color: #18a8fa; }
 
 /* ---------- Home hero: small scroll cue (a mouse outline with a dot drifting down) ---------- */
 @keyframes polishCue { 0% { transform: translate(-50%, 0); opacity: 0; } 25% { opacity: 1; } 80%, 100% { transform: translate(-50%, 14px); opacity: 0; } }
